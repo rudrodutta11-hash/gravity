@@ -1,0 +1,2 @@
+match_id,match_date,competition,season,home_team,away_team,data_type,home_tracking_path,away_tracking_path,events_path,video_path,player_metadata_path,coordinate_format,notes
+synthetic_demo,2026-07-15,Synthetic validation,2026,Home,Away,continuous_tracking,../examples/synthetic_home.csv,../examples/synthetic_away.csv,,,player_metadata.csv,metrica_normalized,Generated example for software validation only

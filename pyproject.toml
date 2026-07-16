@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "football-gravity"
+version = "0.1.0"
+description = "An interpretable tracking-data model of defensive attention in football"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Rudro Dutta" }]
+dependencies = [
+  "numpy>=2.0,<3",
+  "pandas>=2.0,<3",
+  "matplotlib>=3.7,<4",
+  "Pillow>=10,<13",
+  "scikit-learn>=1.4,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

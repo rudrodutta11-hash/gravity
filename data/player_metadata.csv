@@ -1,0 +1,7 @@
+match_id,player_id,player_name,aliases,team,shirt_number,tracking_column_prefix,start_time,end_time
+synthetic_demo,Player10,Player 10,Player10|Home 10,home,10,Player10,0.00,3.16
+synthetic_demo,Player8,Player 8,Player8|Home 8,home,8,Player8,0.00,3.16
+synthetic_demo,Player1,Player 1,Player1|Home 1,home,1,Player1,0.00,3.16
+synthetic_demo,Player4,Player 4,Player4|Away 4,away,4,Player4,0.00,3.16
+synthetic_demo,Player5,Player 5,Player5|Away 5,away,5,Player5,0.00,3.16
+synthetic_demo,Player2,Player 2,Player2|Away 2,away,2,Player2,0.00,3.16

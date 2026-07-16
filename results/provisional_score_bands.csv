@@ -1,0 +1,17 @@
+metric,percentile_boundary,lower_bound,category_starting_at_boundary
+raw_gravity_per_involvement,20,1.0385243534923325,Low defensive pull
+raw_gravity_per_involvement,60,1.481156507365162,Typical defensive pull
+raw_gravity_per_involvement,80,1.7127015908107766,Strong defensive pull
+raw_gravity_per_involvement,95,1.9802098862404756,Elite within this sample
+raw_gravity_per_eligible_attacking_minute,20,12.106090212412493,Low defensive pull
+raw_gravity_per_eligible_attacking_minute,60,19.08046869085583,Typical defensive pull
+raw_gravity_per_eligible_attacking_minute,80,23.150693272769296,Strong defensive pull
+raw_gravity_per_eligible_attacking_minute,95,26.1794196615008,Elite within this sample
+on_ball_raw_gravity_per_involvement,20,1.7549959917885436,Low defensive pull
+on_ball_raw_gravity_per_involvement,60,2.6808717431619717,Typical defensive pull
+on_ball_raw_gravity_per_involvement,80,3.4943918978591872,Strong defensive pull
+on_ball_raw_gravity_per_involvement,95,4.266521121548938,Elite within this sample
+off_ball_raw_gravity_per_involvement,20,0.6203315800913827,Low defensive pull
+off_ball_raw_gravity_per_involvement,60,0.9592492291619827,Typical defensive pull
+off_ball_raw_gravity_per_involvement,80,1.1181904312974598,Strong defensive pull
+off_ball_raw_gravity_per_involvement,95,1.4547510739061136,Elite within this sample

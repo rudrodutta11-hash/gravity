@@ -1,0 +1,33 @@
+assertion,passed,detail
+non_attacking: excluded scores are N/A,True,Excluded frames must not be converted to zero or negative scores.
+harmless_deep: excluded scores are N/A,True,Excluded frames must not be converted to zero or negative scores.
+no_reaction: finite eligible outputs,True,All evaluated outputs must be finite.
+no_reaction: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+single_close: finite eligible outputs,True,All evaluated outputs must be finite.
+single_close: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+multi_collapse: finite eligible outputs,True,All evaluated outputs must be finite.
+multi_collapse: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+toward_ball: finite eligible outputs,True,All evaluated outputs must be finite.
+toward_ball: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+block_shift: finite eligible outputs,True,All evaluated outputs must be finite.
+block_shift: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+leaves_structure: finite eligible outputs,True,All evaluated outputs must be finite.
+leaves_structure: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+far_side_pin: finite eligible outputs,True,All evaluated outputs must be finite.
+far_side_pin: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+irrelevant_player: excluded scores are N/A,True,Excluded frames must not be converted to zero or negative scores.
+crowded_box: finite eligible outputs,True,All evaluated outputs must be finite.
+crowded_box: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+exceptional_box: finite eligible outputs,True,All evaluated outputs must be finite.
+exceptional_box: non-negative physical scores,True,Raw and Expected Gravity must remain non-negative.
+Defending frames are not evaluated,True,The selected player's team is out of possession.
+Harmless goalkeeper-side possession is not evaluated,True,"Deep, static possession is not an attacking state."
+No reaction is approximately zero,True,Distant stationary defenders should create negligible Raw Gravity.
+One closer is positive,True,A closing defender should create positive Raw Gravity.
+Multiple collapse exceeds a single closer,True,Multiple player-directed reactions should score more strongly.
+Movement to the ball is discounted,True,A defender moving primarily to the ball should score lower.
+Individual structural departure exceeds block shift,True,Block-relative displacement should distinguish a marker from a team shift.
+Far-side pin remains eligible,True,Ball distance alone must not exclude a winger pinning a defender.
+Irrelevant off-ball player is excluded,True,A player outside both the ball zone and attacking structure is not evaluated.
+Crowded box has non-negative context baseline,True,Naturally dangerous and dense contexts should raise Expected Gravity.
+Exceptional box reaction exceeds ordinary crowding,True,Unusual closing and rotation should separate from static box density.

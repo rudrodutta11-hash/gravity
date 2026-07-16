@@ -1,0 +1,8 @@
+variant,spearman_rank_correlation,mean_absolute_metric_change_percentage,mean_top_timestamp_jaccard,stable
+proximity_sigma_plus_10pct,0.8857142857142858,13.86627482110456,0.8771566597653555,True
+closing_velocity_weight_plus_20pct,1.0,5.067508435624102,0.8968253968253967,True
+displacement_multiplier_plus_20pct,1.0,6.225105217864712,0.9841269841269842,True
+player_directed_reaction_plus_20pct,1.0,1.8175156112790243,0.9523809523809524,True
+extrapolated_weight_0_80,1.0,1.0350057615431894,1.0,True
+radius_thresholds_plus_1m,1.0,0.8691772122858022,0.9235209235209235,True
+active_zone_plus_10pct,1.0,0.0,1.0,True

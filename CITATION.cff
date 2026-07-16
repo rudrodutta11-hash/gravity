@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Football Gravity, please cite this software and credit SkillCorner for the open tracking data."
+title: "Football Gravity"
+type: software
+authors:
+  - family-names: "Dutta"
+    given-names: "Rudro"
+version: 0.1.0
+date-released: 2026-07-16
+license: MIT
+keywords:
+  - football analytics
+  - tracking data
+  - defensive attention
+  - spatial analytics
+  - interpretable modelling
+

@@ -1,0 +1,22 @@
+{
+  "eligible_player_count": 108,
+  "match_count": 10,
+  "crowding_raw_gravity_correlation": 0.5546461347568813,
+  "distance_to_goal_raw_gravity_correlation": -0.26378436113078657,
+  "eligible_minutes_vs_gravity_per_involvement_correlation": 0.04903900822260626,
+  "tracking_confidence_vs_raw_gravity_correlation": 0.3381009976401095,
+  "block_speed_vs_raw_gravity_correlation": -0.02929126332891156,
+  "involvement_duration_vs_auc_correlation": 0.9121615396982617,
+  "set_piece_share_of_sampled_eligible_frames": 0.05892617449664429,
+  "set_piece_share_of_top_five_percent_frames": 0.10848549946294307,
+  "penalty_area_share_of_top_five_percent_frames": 0.22395273899033297,
+  "zero_or_near_zero_frame_share": 0.01887248322147651,
+  "low_confidence_share_of_top_five_percent_frames": 0.00322234156820623,
+  "on_ball_no_committed_defender_share": 0.005449664429530201,
+  "interpretation": {
+    "crowding": "High positive correlation would suggest natural density dominates.",
+    "goal_location": "A large negative correlation would suggest proximity to goal dominates.",
+    "sample_size": "A large correlation with eligible minutes would indicate normalization failure.",
+    "long_involvements": "A large duration/AUC correlation is expected mechanically; per-involvement comparisons should therefore be read with duration diagnostics."
+  }
+}
