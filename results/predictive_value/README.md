@@ -32,6 +32,11 @@ constrain the attack. The experiment does not establish causality or
 out-of-sample prediction and does not support claiming that Gravity predicts
 improved attacking outcomes.
 
+**Experiment classification:
+`evidence_against_positive_outcome_hypothesis`.** This label reflects the
+significant, consistently negative primary associations; it does not mean that
+Gravity causes worse outcomes.
+
 ## Files
 
 - [`predictive_value_report.md`](predictive_value_report.md): method, results,

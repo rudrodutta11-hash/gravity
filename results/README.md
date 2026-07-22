@@ -25,7 +25,7 @@ This directory contains lightweight aggregate evidence from the completed valida
 - `failure_mode_checks.json`: crowding, location, confidence and duration diagnostics.
 - `match_quality_comparison.csv`: cross-match coverage scan.
 - [`predictive_value/`](predictive_value/README.md): leakage-controlled forward-outcome diagnostic, aggregate coefficients, uncertainty, FDR correction, and leave-one-match-out summaries.
-- [`space_creation/`](space_creation/README.md): separate teammate-space and defender-reallocation diagnostic with aggregate controlled, open-play, matched-context, and robustness summaries.
+- [`space_creation/`](space_creation/README.md): separate observational teammate-space geometry and defender-reallocation-proxy diagnostic with aggregate controlled, open-play, matched-context, and robustness summaries.
 
 The rankings are provisional within this specific SkillCorner sample. They are not universal ratings and should not be compared across leagues or tracking providers without recalibration.
 

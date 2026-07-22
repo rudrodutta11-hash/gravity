@@ -19,7 +19,8 @@ The predictive-specific suite contains 18 tests, including checks that:
 - set-piece removal changes only the open-play sample;
 - known-positive and known-null synthetic effects are recovered appropriately;
 - involvements in one possession share a cluster identifier;
-- controlled synthetic reports are classified as positive, mixed, or null.
+- controlled synthetic reports recover positive, significant-negative, and
+  non-detectable evidence states appropriately.
 
 ## Sample integrity
 

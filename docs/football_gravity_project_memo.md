@@ -6,7 +6,7 @@ Football Gravity is an interpretable quantitative research prototype for measuri
 
 The model converts 10 Hz tracking coordinates into defender-to-attacker geometry, closing velocity, player-versus-ball direction, block-relative displacement, confidence-weighted attention, and attacking involvement windows. Raw Gravity is non-negative and auditable at defender, frame, and sequence level.
 
-The evidence now supports three carefully separated conclusions. First, the model detects movement consistent with defensive closing and commitment, with meaningful synthetic, behavioural, visual, and sensitivity support. Second, a leakage-controlled diagnostic did **not** find positive immediate attacking outcomes: higher Gravity was associated with lower short-horizon progression, pitch-value-proxy change, and teammate reception in space in this sample. Third, a separate teammate-space study found provisional associations with maximum teammate separation, reduced local density, and attributed defender reallocation, but not with passing-lane openness. None of these results establishes causality, universal player value, or commercial readiness.
+The evidence now supports three carefully separated conclusions. First, the model detects movement consistent with defensive closing and commitment, with meaningful synthetic, behavioural, visual, and sensitivity support. Second, a leakage-controlled diagnostic did **not** find positive immediate attacking outcomes: higher Gravity was associated with lower short-horizon progression, pitch-value-proxy change, and teammate reception in space in this sample. Third, a separate observational teammate-space diagnostic found provisional associations with maximum teammate separation, a small reduction in local 5 m defensive density, and a defender-reallocation proxy, but not with passing-lane openness. None of these results establishes causality, universal player value, or commercial readiness.
 
 ## 2. Problem
 
@@ -66,11 +66,13 @@ The three FDR-adjusted primary controlled coefficients were negative: five-secon
 
 This does not show that Gravity causes worse outcomes. It is consistent with Gravity peaking in congested or heavily defended states where the defence may already be succeeding. It is direct evidence against claiming that Gravity predicts improved immediate attacking outcomes.
 
-### Space-reallocation claim
+The experiment classification is `evidence_against_positive_outcome_hypothesis`. This describes the consistently negative, FDR-adjusted evidence against a positive immediate-outcome hypothesis; it is not a causal claim.
 
-The separate study analyzed 16,228 involvement windows, 2,628 possession clusters, and 160,980 teammate observations. Per one-standard-deviation increase in Gravity, the controlled maximum teammate nearest-defender gain was `+0.185 m` (95% CI `[0.163, 0.207]`); mean 5 m density reduction was `+0.007` defenders (`[0.003, 0.012]`); and the overlap-adjusted defender-reallocation score increased by `0.229` (`[0.218, 0.240]`). The attributed binary space criterion increased by `0.265` log-odds (`[0.215, 0.314]`). Positive signs held in open play and all ten leave-one-match-out refits.
+### Observational teammate-space diagnostic
 
-The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95% CI `[-0.115, 0.059]`) and negative in matching. The binary criterion and reallocation score partly reuse Gravity contributor identification, so they are not fully independent validation targets. The appropriate conclusion is `provisional_support` for an in-sample teammate-space association—not proof that a player caused space or that the space had value.
+The separate study analyzed 16,228 involvement windows, 2,628 possession clusters, and 160,980 teammate observations. Per one-standard-deviation increase in Gravity, the controlled maximum teammate nearest-defender gain was `+0.185 m` (95% CI `[0.163, 0.207]`); mean 5 m density reduction was `+0.007` defenders (`[0.003, 0.012]`), statistically detectable but small in magnitude; and the overlap-adjusted defender-reallocation proxy increased by `0.229` (`[0.218, 0.240]`). The attributed binary space criterion increased by `0.265` log-odds (`[0.215, 0.314]`). Positive signs held in open play and all ten leave-one-match-out refits.
+
+The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95% CI `[-0.115, 0.059]`) and negative in matching. The binary criterion and defender-reallocation proxy partly reuse Gravity contributor identification, so they are not fully independent validation targets. The independent nearest-defender and density outcomes therefore have greater evidential value. The appropriate conclusion is `provisional_support` for an in-sample association with teammate-space geometry—not proof that a player caused space or that the space had value.
 
 ## 8. Model risk
 
@@ -94,4 +96,4 @@ The immediate-outcome diagnostic should remain a documented negative result. Fut
 
 Football Gravity is an empirically evaluated and visually audited research prototype. Its strongest contribution is methodological: it translates a qualitative tactical claim into a transparent signal, separates physical attention from contextual expectation, preserves uncertainty, and exposes favorable and unfavorable evidence.
 
-Within this 10-match sample, the model detects movement consistent with defensive attention and shows provisional associations with several teammate-space measures. It does not prove causal player value, predict improved immediate outcomes, support universal rankings, or identify objectively undervalued players.
+Within this 10-match sample, the model detects movement consistent with defensive attention and shows a provisional association with teammate-space geometry. It does not prove causal player value, player-generated space, improved immediate outcomes, universal rankings, or objectively undervalued players.

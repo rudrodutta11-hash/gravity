@@ -33,9 +33,11 @@ location, density, confidence, duration, possession share, and role.
 - 1,072 far-side-pin candidates;
 - 85 locally generated audit images across supportive and contradictory cases.
 
-The binary attributed criterion and reallocation score partly reuse Gravity
-contributor identification. They are not fully independent validation targets.
-Passing-lane openness failed to support the hypothesis.
+The binary attributed criterion and defender-reallocation proxy partly reuse
+Gravity contributor identification. They are not fully independent validation
+targets. The independent nearest-defender and density outcomes have greater
+evidential value; the density effect was statistically detectable but small in
+magnitude. Passing-lane openness failed to support the hypothesis.
 
 ## Tests
 

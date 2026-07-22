@@ -1,4 +1,4 @@
-# Teammate-space and defender-reallocation diagnostic
+# Teammate-space geometry and defender-reallocation-proxy diagnostic
 
 This folder contains lightweight aggregate results from a separate study of
 whether higher player-specific Gravity is associated with defenders leaving
@@ -16,21 +16,22 @@ prior responsibilities and with measurable changes in teammate space.
 
 ## Result
 
-Higher Gravity was provisionally associated with greater maximum teammate
-nearest-defender distance, a small reduction in average 5 m defensive density,
-and attributed defender reallocation after contextual controls. The positive
-signs remained in open play and all ten leave-one-match-out refits.
+Higher Gravity had a provisional association with teammate-space geometry:
+greater maximum teammate nearest-defender distance, a statistically detectable
+but small reduction in average 5 m defensive density, and a
+defender-reallocation proxy after contextual controls. The positive signs
+remained in open play and all ten leave-one-match-out refits.
 
 Passing-lane openness did not support the hypothesis: its controlled estimate
 was null, and its matched high-minus-low estimate was negative.
 
-The attributed binary criterion and defender-reallocation score partly reuse
-the defender-contributor identification used by Gravity. Independent geometric
-outcomes therefore carry more validation weight. Matching is observational and
-does not identify causality.
+The attributed binary criterion and defender-reallocation proxy partly reuse
+the defender-contributor identification used by Gravity. The independent
+nearest-defender and density outcomes therefore have greater evidential value.
+Matching is observational and does not identify causality.
 
 **Evidence classification: `provisional_support`.** This is not proof that the
-selected player caused the observed space, that the space had value, or that
+selected player caused the observed geometry, that any space had value, or that
 the metric generalizes beyond the sample.
 
 ## Files

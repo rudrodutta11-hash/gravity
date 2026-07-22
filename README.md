@@ -1,5 +1,7 @@
 # Football Gravity
 
+[![tests](https://github.com/rudrodutta11-hash/gravity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rudrodutta11-hash/gravity/actions/workflows/tests.yml)
+
 Football Gravity is an interpretable spatiotemporal model for measuring how defenders react to attacking players using professional tracking data.
 
 It translates an ambiguous tactical idea—defensive attention—into auditable geometric, movement, confidence, and attacking-context features.
@@ -14,9 +16,8 @@ It translates an ambiguous tactical idea—defensive attention—into auditable 
 - **149** qualifying player-match performances
 - **108** unique players
 - **66** automated tests
-- **12** synthetic tactical scenarios and **32** behavioural assertions
-- **11,867** analyzable involvements in the forward-outcome diagnostic
-- **16,228** auditable involvement windows in the teammate-space study
+- **12** synthetic tactical scenarios
+- **32** behavioural assertions
 
 ## Current status
 
@@ -35,7 +36,7 @@ It translates an ambiguous tactical idea—defensive attention—into auditable 
 ### Empirical findings
 
 - A leakage-controlled forward-outcome diagnostic found **negative**, not positive, associations with immediate ball progression, pitch-value change, and teammate reception in space within this sample.
-- A separate teammate-space study found **provisional in-sample associations** between higher Gravity and greater maximum teammate separation, lower local density, and attributed defender reallocation.
+- A separate observational teammate-space diagnostic found a **provisional association with teammate-space geometry**, including greater maximum teammate separation, a small reduction in local 5 m defensive density, and a defender-reallocation proxy.
 - Passing-lane openness did **not** improve in the controlled teammate-space model and was negative in the matched comparison.
 
 ### Still experimental
@@ -197,16 +198,24 @@ A leakage-controlled experiment tested whether higher Gravity predicted improved
 
 This does **not** establish that Gravity causes worse outcomes. It suggests the metric may peak in difficult or congested situations where defenders successfully constrain the attack. Gravity should therefore be interpreted as defensive burden or resource concentration—not a standalone attacking-value or positive-outcome metric. See [`results/predictive_value/`](results/predictive_value/README.md).
 
+**Experiment classification: `evidence_against_positive_outcome_hypothesis`.**
+The result is evidence against the hypothesis that higher Gravity predicts
+improved immediate attacking outcomes; it is not evidence that Gravity causes
+worse outcomes.
+
 ### Teammate-space diagnostic
 
-A separate study evaluated defender reallocation and teammate geometry around **16,228 involvements**, **2,628 possession clusters**, and **160,980 teammate observations**. Per one-standard-deviation increase in Gravity, controlled estimates included:
+An observational diagnostic evaluated teammate-space geometry and
+defender-reallocation proxies around **16,228 involvements**, **2,628
+possession clusters**, and **160,980 teammate observations**. Per
+one-standard-deviation increase in Gravity, controlled estimates included:
 
 - `+0.185 m` maximum teammate nearest-defender gain, 95% CI `[0.163, 0.207]`;
-- `+0.007` mean reduction in defenders within 5 m, 95% CI `[0.003, 0.012]`;
-- `+0.229` overlap-adjusted defender-reallocation score, 95% CI `[0.218, 0.240]`;
+- `+0.007` mean reduction in defenders within 5 m, 95% CI `[0.003, 0.012]`—statistically detectable but small in magnitude;
+- `+0.229` overlap-adjusted defender-reallocation proxy, 95% CI `[0.218, 0.240]`;
 - `+0.265` log-odds for the attributed measurable-space criterion, 95% CI `[0.215, 0.314]`.
 
-The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95% CI `[-0.115, 0.059]`) and negative in matched comparisons. The binary criterion and reallocation score partly reuse Gravity contributor identification, so independent geometric outcomes carry more weight. The evidence classification is **`provisional_support`**, not proof of causality or player value. See [`results/space_creation/`](results/space_creation/README.md).
+The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95% CI `[-0.115, 0.059]`) and negative in matched comparisons. The binary criterion and defender-reallocation proxy partly reuse Gravity contributor identification, so the independent nearest-defender and density outcomes carry greater evidential value. The evidence classification is **`provisional_support`**, not proof of causality, useful space, or player value. See [`results/space_creation/`](results/space_creation/README.md).
 
 ## Example outputs
 
@@ -235,7 +244,7 @@ See [`MODEL_CARD.md`](MODEL_CARD.md) for the intended-use and model-risk stateme
 
 - Validate on larger held-out tracking datasets and additional providers.
 - Improve Expected Gravity calibration with held-out role- and context-specific baselines.
-- Refine teammate-level space-change and defender-reallocation attribution without shared-feature circularity.
+- Refine teammate-space geometry and defender-reallocation proxies without shared-feature circularity.
 - Improve stationary off-ball marking and far-side pin detection.
 - Build role-specific score bands with uncertainty intervals.
 - Test cross-provider and cross-league robustness.

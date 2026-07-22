@@ -22,9 +22,9 @@ experimental. The wording is intentionally evidence-first.
   uncertainty and Benjamini–Hochberg false-discovery-rate correction.
 - Reported unfavorable and specification-sensitive findings: higher Gravity was
   associated with lower immediate attacking outcomes in this sample.
-- Completed a separate observational teammate-space and defender-reallocation
-  diagnostic. Several geometric outcomes showed provisional positive
-  associations, while passing-lane openness did not.
+- Completed a separate observational teammate-space diagnostic. Independent
+  geometric outcomes showed provisional associations, the local 5 m density
+  effect was small, and passing-lane openness did not support the hypothesis.
 - Maintained an auditable distinction among non-negative Raw Gravity, Expected
   Gravity, and signed Gravity Above Expectation.
 
@@ -38,9 +38,11 @@ experimental. The wording is intentionally evidence-first.
   and are in-sample associations, not out-of-sample forecasts.
 - Expected Gravity is systematically high in the current sample and remains
   miscalibrated.
-- The teammate-space result is provisional, observational, and partly dependent
-  on how defender contribution is attributed. It does not prove causality or
-  that the resulting space was useful.
+- The teammate-space result is a provisional association with geometry. The
+  binary criterion and defender-reallocation proxy partly reuse Gravity
+  contributor identification; independent nearest-defender and density
+  outcomes have greater evidential value. It does not prove causality or useful
+  space.
 - The sample contains only 10 matches from one competition and one tracking
   provider.
 
@@ -55,25 +57,29 @@ experimental. The wording is intentionally evidence-first.
 
 ## Recommended three-bullet resume version
 
-- Built an interpretable Python model that converts 10 Hz professional football
-  tracking data into frame- and involvement-level measures of defensive
-  attention using spatial decay, relative motion, and defensive-block context.
-- Analysed 10 matches, 149 qualifying player-match performances, and 108 players;
-  created provider-independent ingestion, confidence controls, and 66 automated
-  tests spanning synthetic tactics, leakage boundaries, and robustness checks.
-- Designed leakage-controlled forward-outcome and teammate-space diagnostics
-  with clustered models, FDR correction, matched contexts, and leave-one-match-out
-  analysis; documented both negative and provisional findings without tuning the
-  core signal.
+- Developed an interpretable spatiotemporal model of defensive attention using
+  defender-to-attacker vectors, dot-product closing-velocity projections,
+  exponential spatial decay, ball-relative movement, and defensive-block
+  displacement.
+- Built a provider-independent Python pipeline processing 10 Hz tracking data
+  across 10 professional matches, 149 qualifying player performances, and 108
+  players; validated the signal through 66 automated tests, visual audits,
+  sensitivity analysis, clustered statistical models, FDR correction, and
+  leave-one-match-out robustness.
+- Designed follow-on experiments evaluating immediate attacking outcomes and
+  teammate-space reallocation, identifying model limitations and provisional
+  relationships without modifying the core signal to improve results.
 
 ## Recommended two-bullet resume version
 
-- Developed Football Gravity, an interpretable spatiotemporal model of defensive
-  attention from 10 Hz tracking data, covering 10 professional matches, 149
-  qualifying player-match performances, and 108 players.
-- Built an auditable validation stack with 66 tests, visual and sensitivity
-  review, leakage controls, FDR correction, matched-context comparisons, and
-  leave-one-match-out robustness; openly reported unfavorable results.
+- Developed Football Gravity, an interpretable Python model measuring
+  defensive attention from 10 Hz professional tracking data using vector
+  projections, spatial decay, ball-relative movement, and defensive-block
+  context.
+- Analysed 10 matches, 149 qualifying player performances, and 108 players;
+  built a 66-test validation stack spanning synthetic tactics, visual audits,
+  parameter sensitivity, leakage controls, FDR-adjusted models, and
+  leave-one-match-out robustness.
 
 ## 30-second interview explanation
 
@@ -84,9 +90,9 @@ how defenders close, enter distance zones, move toward the player rather than
 the ball, and leave their team block, while excluding irrelevant defensive
 phases and discounting uncertain positions. I tested it on 10 professional
 matches with synthetic scenarios, visual audits, sensitivity tests, and two
-statistical diagnostics. The first found that high Gravity did not predict
-better immediate outcomes; the second found provisional associations with some
-forms of teammate space and defender reallocation. The value of the project is
+statistical diagnostics. The first found evidence against improved immediate
+outcomes; the second found a provisional association with teammate-space
+geometry and a defender-reallocation proxy. The value of the project is
 the transparent signal construction and honest model-risk process, not a claim
 of causal or production-ready player valuation.
 

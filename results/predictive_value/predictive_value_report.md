@@ -83,5 +83,10 @@ and tactical controls are coarse. Pitch value is a proxy. FDR correction covers
 only the three preregistered primary tests; exploratory results remain subject
 to multiple-testing risk.
 
-**Experiment classification: `mixed`.** No reported association establishes
-causality or out-of-sample predictive performance.
+**Experiment classification: `evidence_against_positive_outcome_hypothesis`.**
+The consistently negative, FDR-adjusted primary associations are evidence
+against the hypothesis that higher Gravity predicts improved immediate
+attacking outcomes. They do not show that Gravity causes worse outcomes and
+remain compatible with Gravity measuring defensive burden or congestion. No
+reported association establishes causality or out-of-sample predictive
+performance.

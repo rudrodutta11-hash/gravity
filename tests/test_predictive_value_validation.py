@@ -187,13 +187,16 @@ def _classification_table(coefficients: list[float], p_values: list[float]) -> p
     )
 
 
-def test_report_classification_positive_mixed_and_null() -> None:
+def test_report_classification_positive_inconsistent_negative_and_null() -> None:
     assert classify_primary_results(
         _classification_table([0.3, 0.2, 0.1], [0.01, 0.02, 0.03])
     ) == "provisional_positive"
     assert classify_primary_results(
         _classification_table([0.3, -0.2, 0.1], [0.01, 0.02, 0.5])
-    ) == "mixed"
+    ) == "directionally_inconsistent"
+    assert classify_primary_results(
+        _classification_table([-0.3, -0.2, -0.1], [0.01, 0.02, 0.03])
+    ) == "evidence_against_positive_outcome_hypothesis"
     assert classify_primary_results(
         _classification_table([0.1, -0.1, 0.0], [0.4, 0.6, 1.0])
     ) == "null"

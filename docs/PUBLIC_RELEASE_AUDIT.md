@@ -33,8 +33,9 @@ merged into the default branch during the audit.
   causality, universal ranking, production readiness, or positive forward
   outcomes.
 - Updated the model card and project memo to distinguish the detection claim,
-  negative forward-outcome diagnostic, and provisional observational
-  teammate-space evidence.
+  forward-outcome diagnostic classified as
+  `evidence_against_positive_outcome_hypothesis`, and provisional observational
+  teammate-space geometry evidence.
 - Removed a duplicate project memo.
 - Published compact predictive-value and teammate-space result summaries with
   sample sizes, model specifications, uncertainty, FDR results, open-play
@@ -84,12 +85,13 @@ evidence, not a player-quality claim.
 
 ## Continuous integration
 
-`.github/workflows/tests.yml` is internally consistent: it runs on pushes and
-pull requests, tests Python 3.10 and 3.12, installs `requirements-dev.txt`,
-compiles `src`, and runs the complete test suite. No passing workflow run or
-combined status was visible for the current public commit during this audit.
-Accordingly, no CI badge was added and CI remains **unverified until the release
-candidate is pushed and Actions completes**.
+The `resume-readiness-audit` review branch was pushed at commit
+`1102f4f60afe3e67ad2e5bb517558f57f255f521`. The PR-triggered
+`.github/workflows/tests.yml` run completed successfully. Both matrix jobs—
+`test (3.10)` and `test (3.12)`—installed `requirements-dev.txt`, compiled
+`src`, and passed the complete 66-test automated suite. A linked badge for the
+real `tests.yml` workflow is published in `README.md` against the default
+`main` branch.
 
 ## Licensing and data handling
 
@@ -108,14 +110,19 @@ candidate is pushed and Actions completes**.
 
 ## Public results and claims
 
-The forward-outcome diagnostic is published as a negative in-sample result: the
-three primary controlled associations were negative after FDR correction. It is
-not described as causal or out-of-sample prediction.
+The forward-outcome diagnostic is classified as
+`evidence_against_positive_outcome_hypothesis`: all three primary controlled
+associations were significant after FDR correction, negative, and retained
+negative signs in leave-one-match-out analysis. This does not mean Gravity
+causes worse outcomes and is compatible with Gravity measuring defensive
+burden or congestion.
 
-The separate teammate-space diagnostic is published as
-`provisional_support`. Independent geometric measures receive more evidential
-weight than reallocation outcomes that partly reuse Gravity contributor
-identification. Passing-lane openness did not support the hypothesis.
+The separate observational teammate-space diagnostic is published as
+`provisional_support`. The binary criterion and defender-reallocation proxy
+partly reuse Gravity contributor identification, so the independent
+nearest-defender and density outcomes receive greater evidential weight. The
+local 5 m density association was statistically detectable but small in
+magnitude. Passing-lane openness did not support the hypothesis.
 
 Supported wording and forbidden shortcuts are documented in
 [`RESUME_CLAIMS.md`](RESUME_CLAIMS.md).
@@ -128,10 +135,8 @@ Supported wording and forbidden shortcuts are documented in
 - full local multi-match audit trees and 85 generated space-study images;
 - caches, virtual environments, temporary downloads, and demo outputs.
 
-## Remaining caveats
+## Remaining model and distribution limitations
 
-- GitHub Actions must be observed after the candidate is pushed; local success
-  is not a substitute for a visible CI run.
 - Full 10-match reproduction requires a lawful local copy of the upstream data
   and the documented calibration inputs; only the one-match public demo is
   automated.
@@ -143,9 +148,9 @@ Supported wording and forbidden shortcuts are documented in
 
 ## Final classification
 
-**`resume_ready_with_minor_caveats`**
+**`resume_ready`**
 
 The candidate is locally reproducible, concise, attribution-consistent, and
-honest about negative and provisional findings. The remaining release caveat is
-public CI verification after push; the scientific limitations are documented
-model risks rather than hidden release blockers.
+honest about significant-negative and provisional findings. Local and public CI
+verification pass, and no repository release blocker remains. The scientific
+limitations remain documented model risks rather than hidden release blockers.

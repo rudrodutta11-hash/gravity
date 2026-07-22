@@ -68,11 +68,17 @@ and negative. This is evidence against presenting Gravity as a standalone
 positive attacking-outcome metric in this sample; it is not evidence of
 causality or out-of-sample prediction.
 
-A separate teammate-space study used 16,228 involvement windows, 2,628
+The experiment classification is
+`evidence_against_positive_outcome_hypothesis`: the consistently negative
+associations are evidence against improved immediate outcomes, not evidence
+that Gravity causes worse outcomes.
+
+A separate observational teammate-space diagnostic used 16,228 involvement windows, 2,628
 possession clusters, and 160,980 teammate observations. Higher Gravity was
-provisionally associated with greater maximum teammate separation, a small
-reduction in local 5 m defensive density, and attributed defender
-reallocation after contextual controls. Passing-lane openness was null in the
+provisionally associated with teammate-space geometry: greater maximum
+teammate separation, a statistically detectable but small reduction in local
+5 m defensive density, and a defender-reallocation proxy after contextual
+controls. Passing-lane openness was null in the
 controlled model and negative in matched comparisons. The study is
 observational and does not prove that a selected player caused the space.
 
@@ -108,8 +114,9 @@ outcomes.
 
 The first teammate-space experiment received a `provisional_support`
 classification, but two outcomes—the attributed binary criterion and
-reallocation score—partly reuse Gravity contributor identification. The
-independent nearest-defender and density outcomes are more informative;
+defender-reallocation proxy—partly reuse Gravity contributor identification.
+The independent nearest-defender and density outcomes have greater evidential
+value; the density effect is statistically detectable but small in magnitude;
 passing-lane openness did not support the hypothesis. Matched comparisons do
 not identify causality.
 

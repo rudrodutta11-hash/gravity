@@ -1097,11 +1097,19 @@ def classify_primary_results(primary: pd.DataFrame) -> str:
         & ~primary["single_match_sign_driver"].fillna(True)
     )
     significant_negative = significant & primary["coefficient"].lt(0.0)
+    negative_robust = (
+        significant_negative
+        & primary["open_play_coefficient"].lt(0.0)
+        & primary["sign_stability"].ge(0.8)
+        & ~primary["single_match_sign_driver"].fillna(True)
+    )
     if positive_robust.sum() >= 2 and not significant_negative.any():
         return "provisional_positive"
+    if negative_robust.all():
+        return "evidence_against_positive_outcome_hypothesis"
     if not significant.any():
         return "null"
-    return "mixed"
+    return "directionally_inconsistent"
 
 
 def _format_mean(value: float, binary: bool) -> str:
@@ -1125,7 +1133,13 @@ def _report(
             "At least two primary outcomes show positive, FDR-adjusted, open-play and "
             "leave-one-match-out-stable associations within this sample."
         ),
-        "mixed": (
+        "evidence_against_positive_outcome_hypothesis": (
+            "All three primary outcomes show significant, FDR-adjusted negative "
+            "associations with negative open-play estimates and stable negative signs "
+            "across leave-one-match-out refits. This is evidence against the positive "
+            "immediate-outcome hypothesis, not evidence that Gravity causes worse outcomes."
+        ),
+        "directionally_inconsistent": (
             "The primary evidence is directional or statistically detectable but does not "
             "provide consistent positive support for improved attacking outcomes."
         ),
