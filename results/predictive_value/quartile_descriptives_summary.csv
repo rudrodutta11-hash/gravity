@@ -1,0 +1,4 @@
+horizon,outcome,outcome_type,bottom_mean,middle_mean,top_mean,top_minus_bottom,bootstrap_ci_low,bootstrap_ci_high
+5s,ball_progression_m,continuous,2.683,1.123,0.857,-1.826,-2.817,-0.831
+10s,pitch_value_change_proxy,continuous,0.069,0.056,0.054,-0.015,-0.026,-0.004
+10s,teammate_received_in_space,binary,0.4467,0.4814,0.4703,0.0237,-0.0089,0.0568

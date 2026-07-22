@@ -1,0 +1,7 @@
+horizon,outcome,model,effect_type,coefficient,ci_low,ci_high,raw_p,bh_adjusted_p,n,event_count,possession_clusters
+5s,ball_progression_m,fully_controlled,linear,-0.625363,-0.997299,-0.253427,0.0009825,0.0029475,11854,,2237
+5s,ball_progression_m,fully_controlled_open_play,linear,-0.572970,-0.958496,-0.187443,0.0035803,,11134,,2139
+10s,pitch_value_change_proxy,fully_controlled,linear,-0.006648,-0.011300,-0.001996,0.0050950,0.0076424,11864,,2238
+10s,pitch_value_change_proxy,fully_controlled_open_play,linear,-0.005228,-0.010060,-0.000396,0.0339524,,11141,,2140
+10s,teammate_received_in_space,fully_controlled,log_odds,-0.063690,-0.116106,-0.011274,0.0172400,0.0172400,11864,5568,2238
+10s,teammate_received_in_space,fully_controlled_open_play,log_odds,-0.075868,-0.130646,-0.021090,0.0066351,,11141,5266,2140

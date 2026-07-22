@@ -51,6 +51,23 @@ OUTCOME_LABELS = {
     "teammate_separation_gain_proxy_m": "Teammate separation gain (m, proxy)",
 }
 
+# These are the only confirmatory tests in the experiment. Every other
+# outcome/horizon combination remains exploratory.
+PRIMARY_TESTS: tuple[tuple[str, str], ...] = (
+    ("5s", "ball_progression_m"),
+    ("10s", "pitch_value_change_proxy"),
+    ("10s", "teammate_received_in_space"),
+)
+
+INVOLVEMENT_KEY_COLUMNS = (
+    "match_id",
+    "team",
+    "player_id",
+    "period",
+    "start_frame",
+    "end_frame",
+)
+
 EVENT_COLUMNS = {
     "attacking_side",
     "end_type",
@@ -123,6 +140,82 @@ def _as_bool(series: pd.Series) -> pd.Series:
 def _identifier(series: pd.Series) -> pd.Series:
     numeric = pd.to_numeric(series, errors="coerce").astype("Int64")
     return numeric.astype("string")
+
+
+def make_possession_cluster_id(
+    match_id: str | int,
+    team: str,
+    period: int,
+    possession_start_frame: int,
+    possession_end_frame: int,
+) -> str:
+    """Return the stable cluster identifier shared by one team possession."""
+
+    return (
+        f"{match_id}:{team}:{int(period)}:"
+        f"{int(possession_start_frame)}:{int(possession_end_frame)}"
+    )
+
+
+def fixed_window_end_location(
+    time_s: np.ndarray,
+    boundary_location: int,
+    possession_end_location: int,
+    horizon_seconds: float,
+) -> int:
+    """Cap a fixed future horizon at the current possession's final frame."""
+
+    desired_time = float(time_s[boundary_location]) + float(horizon_seconds)
+    time_location = int(
+        np.searchsorted(np.asarray(time_s, dtype=float), desired_time, side="right") - 1
+    )
+    return min(time_location, int(possession_end_location))
+
+
+def possession_retention_for_window(
+    horizon_seconds: float | None,
+    boundary_time: float,
+    possession_end_time: float,
+) -> float | bool:
+    """Define retention only for fixed horizons, never possession-end windows."""
+
+    if horizon_seconds is None:
+        return np.nan
+    return bool(
+        float(possession_end_time)
+        >= float(boundary_time) + float(horizon_seconds) - 1e-6
+    )
+
+
+def zone_entry_from_outside(
+    starts_inside: bool, future_inside: Iterable[bool]
+) -> float | bool:
+    """Count a zone entry only when the ball starts outside that zone."""
+
+    if starts_inside:
+        return np.nan
+    return bool(np.asarray(list(future_inside), dtype=bool).any())
+
+
+def oriented_ball_progression(start_x: float, end_x: float) -> float:
+    """Measure progression after coordinates are oriented toward opponent goal."""
+
+    return float(end_x) - float(start_x)
+
+
+def standardize_gravity_predictor(data: pd.DataFrame) -> pd.DataFrame:
+    """Create the model predictor from pre-boundary Gravity fields only.
+
+    Outcome coordinates and events are intentionally not referenced here. This
+    keeps the predictor/outcome boundary mechanically auditable.
+    """
+
+    result = data.copy()
+    gravity = pd.to_numeric(result["mean_raw_gravity"], errors="coerce")
+    mean = float(gravity.mean())
+    scale = float(gravity.std(ddof=0))
+    result["gravity_z"] = (gravity - mean) / (scale if scale > 1e-9 else 1.0)
+    return result
 
 
 def _pitch_value_proxy(
@@ -310,11 +403,16 @@ def _future_event_outcomes(
     boundary_frame: int,
     window_end_frame: int,
     selected_player_id: str,
+    team_id: str | None = None,
 ) -> dict[str, float | bool]:
     future = events.loc[
         events["occurrence_frame"].gt(boundary_frame)
         & events["occurrence_frame"].le(window_end_frame)
     ].copy()
+    if team_id is not None:
+        if "team_id_key" not in future:
+            raise ValueError("team_id_key is required when filtering future events")
+        future = future.loc[future["team_id_key"].eq(str(team_id))].copy()
     end_type = future["end_type"].fillna("").astype(str).str.casefold()
     event_type = future["event_type"].fillna("").astype(str).str.casefold()
     successful_pass = end_type.eq("pass") & future["pass_outcome"].fillna("").astype(str).str.casefold().eq("successful")
@@ -378,7 +476,6 @@ def _match_outcomes(
         defending_team = "away" if team == "home" else "home"
         defending = oriented.team_data(defending_team)
         periods = _period_arrays(attacking, defending, oriented.players(defending_team))
-        team_events = events.loc[events["team_id_key"].eq(str(selected_team_id))]
         team_involvements = involvements.loc[involvements["team"].eq(team)]
 
         for item in team_involvements.itertuples(index=False):
@@ -428,23 +525,24 @@ def _match_outcomes(
             ]
             if config.include_possession_end:
                 horizon_specs.append(("possession_end", None))
-            period_events = team_events.loc[team_events["period"].astype(int).eq(period)]
+            period_events = events.loc[events["period"].astype(int).eq(period)]
 
             for horizon_label, horizon_seconds in horizon_specs:
                 if horizon_seconds is None:
                     end_location = possession_end_location
-                    retained: float | bool = np.nan
                 else:
                     desired_time = boundary_time + horizon_seconds
-                    time_location = int(
-                        np.searchsorted(arrays["time_s"].astype(float), desired_time, side="right") - 1
+                    end_location = fixed_window_end_location(
+                        arrays["time_s"].astype(float),
+                        boundary_location,
+                        possession_end_location,
+                        horizon_seconds,
                     )
-                    end_location = min(time_location, possession_end_location)
-                    retained = bool(
-                        possession_end_location > boundary_location
-                        and float(arrays["time_s"][possession_end_location])
-                        >= desired_time - 1e-6
-                    )
+                retained = possession_retention_for_window(
+                    horizon_seconds,
+                    boundary_time,
+                    float(arrays["time_s"][possession_end_location]),
+                )
                 if end_location <= boundary_location:
                     continue
                 future_slice = slice(boundary_location + 1, end_location + 1)
@@ -475,6 +573,7 @@ def _match_outcomes(
                     boundary_frame,
                     window_end_frame,
                     str(item.player_id),
+                    str(selected_team_id),
                 )
                 start_compactness = float(
                     arrays["defensive_compactness"][boundary_location]
@@ -499,10 +598,12 @@ def _match_outcomes(
                         "set_piece": phase_type == "set_play",
                         "possession_start_frame": possession_start_frame,
                         "possession_end_frame": possession_end_frame,
-                        "possession_key": (
-                            f"{match_id}:{team}:{period}:"
-                            f"{possession_start_frame}:"
-                            f"{possession_end_frame}"
+                        "possession_key": make_possession_cluster_id(
+                            match_id,
+                            team,
+                            period,
+                            possession_start_frame,
+                            possession_end_frame,
                         ),
                         "start_ball_x_m": start_x,
                         "start_ball_y_m": start_y,
@@ -512,19 +613,20 @@ def _match_outcomes(
                             abs(start_y - oriented.pitch_width_m / 2.0)
                             / (oriented.pitch_width_m / 2.0),
                         ),
-                        "ball_progression_m": end_x - start_x,
+                        "ball_progression_m": oriented_ball_progression(
+                            start_x, end_x
+                        ),
                         "maximum_ball_progression_m": float(
                             np.nanmax(valid_future_x) - start_x
                         ),
-                        "attacking_third_entry": np.nan
-                        if attacking_third_start
-                        else bool(
-                            np.nanmax(valid_future_x)
-                            >= 2.0 * oriented.pitch_length_m / 3.0
+                        "attacking_third_entry": zone_entry_from_outside(
+                            attacking_third_start,
+                            valid_future_x
+                            >= 2.0 * oriented.pitch_length_m / 3.0,
                         ),
-                        "penalty_area_entry": np.nan
-                        if penalty_area_start
-                        else bool(future_penalty[finite].any()),
+                        "penalty_area_entry": zone_entry_from_outside(
+                            penalty_area_start, future_penalty[finite]
+                        ),
                         "possession_retained": retained,
                         "defensive_compactness_change_m": end_compactness
                         - start_compactness
@@ -819,6 +921,197 @@ def fit_interpretable_models(
     return pd.DataFrame(rows)
 
 
+def benjamini_hochberg(p_values: Iterable[float]) -> np.ndarray:
+    """Return Benjamini-Hochberg adjusted p-values in original order."""
+
+    values = np.asarray(list(p_values), dtype=float)
+    adjusted = np.full(values.shape, np.nan, dtype=float)
+    finite_locations = np.flatnonzero(np.isfinite(values))
+    if not len(finite_locations):
+        return adjusted
+    order = finite_locations[np.argsort(values[finite_locations])]
+    ranked = values[order] * len(order) / np.arange(1, len(order) + 1)
+    ranked = np.minimum.accumulate(ranked[::-1])[::-1]
+    adjusted[order] = np.clip(ranked, 0.0, 1.0)
+    return adjusted
+
+
+def annotate_primary_tests(models: pd.DataFrame) -> pd.DataFrame:
+    """Mark the three confirmatory rows and apply one BH correction family."""
+
+    result = models.copy()
+    result["primary_test"] = False
+    result["p_value_adjusted_bh"] = np.nan
+    result["held_out_match"] = pd.NA
+    primary_mask = result["model"].eq("fully_controlled") & pd.Series(
+        list(zip(result["horizon"], result["outcome"])), index=result.index
+    ).isin(PRIMARY_TESTS)
+    result.loc[primary_mask, "primary_test"] = True
+    result.loc[primary_mask, "p_value_adjusted_bh"] = benjamini_hochberg(
+        result.loc[primary_mask, "p_value"]
+    )
+    return result
+
+
+def leave_one_match_out_models(outcomes: pd.DataFrame) -> pd.DataFrame:
+    """Refit each primary fully controlled model after omitting each match."""
+
+    rows: list[dict[str, Any]] = []
+    matches = sorted(outcomes["match_id"].astype(str).unique())
+    for horizon, outcome in PRIMARY_TESTS:
+        horizon_data = outcomes.loc[outcomes["horizon"].eq(horizon)].copy()
+        for held_out_match in matches:
+            sample = horizon_data.loc[
+                ~horizon_data["match_id"].astype(str).eq(held_out_match)
+            ].copy()
+            sample = standardize_gravity_predictor(sample)
+            fitted = _fit_effect(sample, outcome, "fully_controlled")
+            if fitted is None:
+                continue
+            rows.append(
+                {
+                    "horizon": horizon,
+                    "outcome": outcome,
+                    "model": "fully_controlled_leave_one_match_out",
+                    "primary_test": True,
+                    "p_value_adjusted_bh": np.nan,
+                    "held_out_match": held_out_match,
+                    **fitted,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def summarize_leave_one_match_out(models: pd.DataFrame) -> pd.DataFrame:
+    """Summarize coefficient-sign and significance stability by primary test."""
+
+    base = models.loc[
+        models["model"].eq("fully_controlled") & models["primary_test"]
+    ]
+    lomo = models.loc[
+        models["model"].eq("fully_controlled_leave_one_match_out")
+    ]
+    rows: list[dict[str, Any]] = []
+    for row in base.itertuples(index=False):
+        variants = lomo.loc[
+            lomo["horizon"].eq(row.horizon) & lomo["outcome"].eq(row.outcome)
+        ].copy()
+        base_sign = float(np.sign(row.coefficient))
+        variants["sign_matches_full"] = np.sign(variants["coefficient"]).eq(base_sign)
+        sign_driver_matches = variants.loc[
+            ~variants["sign_matches_full"], "held_out_match"
+        ].astype(str).tolist()
+        significance_sensitive_matches: list[str] = []
+        if np.isfinite(row.p_value) and row.p_value < 0.05:
+            significance_sensitive_matches = variants.loc[
+                variants["p_value"].ge(0.05), "held_out_match"
+            ].astype(str).tolist()
+        rows.append(
+            {
+                "horizon": row.horizon,
+                "outcome": row.outcome,
+                "lomo_refits": len(variants),
+                "sign_stability": float(variants["sign_matches_full"].mean())
+                if len(variants)
+                else np.nan,
+                "coefficient_min": float(variants["coefficient"].min())
+                if len(variants)
+                else np.nan,
+                "coefficient_max": float(variants["coefficient"].max())
+                if len(variants)
+                else np.nan,
+                "sign_driver_matches": ",".join(sign_driver_matches),
+                "significance_sensitive_matches": ",".join(
+                    significance_sensitive_matches
+                ),
+                "single_match_sign_driver": bool(sign_driver_matches),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def primary_result_table(models: pd.DataFrame) -> pd.DataFrame:
+    """Combine controlled, open-play, location, and robustness estimates."""
+
+    primary = models.loc[
+        models["model"].eq("fully_controlled") & models["primary_test"]
+    ].copy()
+    open_play = models.loc[
+        models["model"].eq("fully_controlled_open_play")
+        & pd.Series(
+            list(zip(models["horizon"], models["outcome"])), index=models.index
+        ).isin(PRIMARY_TESTS)
+    ][
+        ["horizon", "outcome", "coefficient", "ci_low", "ci_high", "p_value", "n"]
+    ].rename(
+        columns={
+            "coefficient": "open_play_coefficient",
+            "ci_low": "open_play_ci_low",
+            "ci_high": "open_play_ci_high",
+            "p_value": "open_play_p_value",
+            "n": "open_play_n",
+        }
+    )
+    location = models.loc[
+        models["model"].eq("location_controlled")
+        & pd.Series(
+            list(zip(models["horizon"], models["outcome"])), index=models.index
+        ).isin(PRIMARY_TESTS)
+    ][["horizon", "outcome", "coefficient", "p_value"]].rename(
+        columns={
+            "coefficient": "location_controlled_coefficient",
+            "p_value": "location_controlled_p_value",
+        }
+    )
+    unadjusted = models.loc[
+        models["model"].eq("unadjusted")
+        & pd.Series(
+            list(zip(models["horizon"], models["outcome"])), index=models.index
+        ).isin(PRIMARY_TESTS)
+    ][["horizon", "outcome", "coefficient", "p_value"]].rename(
+        columns={
+            "coefficient": "unadjusted_coefficient",
+            "p_value": "unadjusted_p_value",
+        }
+    )
+    lomo = summarize_leave_one_match_out(models)
+    return (
+        primary.merge(open_play, on=["horizon", "outcome"], how="left")
+        .merge(unadjusted, on=["horizon", "outcome"], how="left")
+        .merge(location, on=["horizon", "outcome"], how="left")
+        .merge(lomo, on=["horizon", "outcome"], how="left")
+    )
+
+
+def classify_primary_results(primary: pd.DataFrame) -> str:
+    """Classify only the pre-specified controlled primary-test evidence."""
+
+    if len(primary) != len(PRIMARY_TESTS) or primary["n"].min() < 300:
+        return "insufficient_sample"
+    significant = primary["p_value_adjusted_bh"].lt(0.05)
+    positive_robust = (
+        significant
+        & primary["coefficient"].gt(0.0)
+        & primary["open_play_coefficient"].gt(0.0)
+        & primary["sign_stability"].ge(0.8)
+        & ~primary["single_match_sign_driver"].fillna(True)
+    )
+    significant_negative = significant & primary["coefficient"].lt(0.0)
+    negative_robust = (
+        significant_negative
+        & primary["open_play_coefficient"].lt(0.0)
+        & primary["sign_stability"].ge(0.8)
+        & ~primary["single_match_sign_driver"].fillna(True)
+    )
+    if positive_robust.sum() >= 2 and not significant_negative.any():
+        return "provisional_positive"
+    if negative_robust.all():
+        return "evidence_against_positive_outcome_hypothesis"
+    if not significant.any():
+        return "null"
+    return "directionally_inconsistent"
+
+
 def _format_mean(value: float, binary: bool) -> str:
     if not np.isfinite(value):
         return "n/a"
@@ -833,85 +1126,58 @@ def _report(
     input_involvements: int,
     config: PredictiveValueConfig,
 ) -> tuple[str, str]:
-    primary_outcomes = [
-        "shot",
-        "ball_progression_m",
-        "line_breaking_pass",
-        "progressive_pass_proxy",
-        "teammate_received_in_space",
-        "pitch_value_change_proxy",
-    ]
-    primary = models.loc[
-        models["horizon"].isin(["5s", "10s"])
-        & models["outcome"].isin(primary_outcomes)
-        & models["model"].eq("fully_controlled")
-    ]
-    open_play = models.loc[
-        models["horizon"].isin(["5s", "10s"])
-        & models["outcome"].isin(primary_outcomes)
-        & models["model"].eq("fully_controlled_open_play")
-    ]
-    positive = primary.loc[primary["ci_low"] > 0]
-    negative = primary.loc[primary["ci_high"] < 0]
-    open_positive = open_play.loc[open_play["ci_low"] > 0]
-    if len(positive) >= 3 and len(open_positive) >= 2:
-        assessment = "provisional_positive"
-        conclusion = (
-            "The experiment provides provisional evidence that Raw Gravity is associated "
-            "with some improved future attacking outcomes within this sample after controls."
+    primary = primary_result_table(models)
+    assessment = classify_primary_results(primary)
+    conclusion = {
+        "provisional_positive": (
+            "At least two primary outcomes show positive, FDR-adjusted, open-play and "
+            "leave-one-match-out-stable associations within this sample."
+        ),
+        "evidence_against_positive_outcome_hypothesis": (
+            "All three primary outcomes show significant, FDR-adjusted negative "
+            "associations with negative open-play estimates and stable negative signs "
+            "across leave-one-match-out refits. This is evidence against the positive "
+            "immediate-outcome hypothesis, not evidence that Gravity causes worse outcomes."
+        ),
+        "directionally_inconsistent": (
+            "The primary evidence is directional or statistically detectable but does not "
+            "provide consistent positive support for improved attacking outcomes."
+        ),
+        "null": (
+            "None of the three controlled primary tests is detectable after the specified "
+            "false-discovery-rate correction."
+        ),
+        "insufficient_sample": (
+            "At least one primary controlled model does not meet the pre-specified minimum "
+            "sample requirement."
+        ),
+    }[assessment]
+    unique_involvements = outcomes[list(INVOLVEMENT_KEY_COLUMNS)].drop_duplicates()
+    location_sensitive = primary.loc[
+        primary["unadjusted_p_value"].lt(0.05)
+        & (
+            primary["location_controlled_p_value"].ge(0.05)
+            | np.sign(primary["unadjusted_coefficient"]).ne(
+                np.sign(primary["location_controlled_coefficient"])
+            )
         )
-    elif positive.empty and negative.empty:
-        assessment = "null"
-        conclusion = (
-            "The experiment finds no detectable incremental predictive relationship in the "
-            "pre-specified primary outcomes after controls."
-        )
-    else:
-        assessment = "mixed"
-        conclusion = (
-            "The experiment is mixed: some forward outcomes are associated with Raw Gravity, "
-            "but the pattern is not sufficiently consistent to claim broad predictive value."
-        )
-
-    unadjusted = models.loc[models["model"].eq("unadjusted")]
-    location = models.loc[models["model"].eq("location_controlled")]
-    merged_location = unadjusted.merge(
-        location,
-        on=["horizon", "outcome"],
-        suffixes=("_unadjusted", "_location"),
-    )
-    location_disappear = merged_location.loc[
-        (merged_location["ci_low_unadjusted"] > 0)
-        & (merged_location["ci_low_location"] <= 0)
-    ][["horizon", "outcome"]]
-    merged_open = primary.merge(
-        open_play,
-        on=["horizon", "outcome"],
-        suffixes=("_all", "_open"),
-    )
-    set_piece_flags = merged_open.loc[
-        (merged_open["ci_low_all"] > 0) & (merged_open["ci_low_open"] <= 0)
-    ][["horizon", "outcome"]]
-    disagreements: list[str] = []
-    controlled = models.loc[
-        models["model"].eq("fully_controlled")
-        & models["horizon"].isin(["3s", "5s", "10s"])
     ]
-    for outcome, group in controlled.groupby("outcome"):
-        signs = set(np.sign(group["coefficient"].loc[group["coefficient"].abs() > 1e-9]))
-        if -1.0 in signs and 1.0 in signs:
-            disagreements.append(outcome)
-    wide_intervals = int((primary["ci_low"] <= 0).sum()) > len(primary) / 2 if len(primary) else True
-
-    unique_involvements = outcomes[
-        ["match_id", "team", "player_id", "period", "start_frame", "end_frame"]
-    ].drop_duplicates()
+    set_piece_sensitive = primary.loc[
+        primary["p_value"].lt(0.05)
+        & (
+            primary["open_play_p_value"].ge(0.05)
+            | np.sign(primary["coefficient"]).ne(
+                np.sign(primary["open_play_coefficient"])
+            )
+        )
+    ]
+    sign_driven = primary.loc[primary["single_match_sign_driver"].fillna(True)]
     lines = [
         "# Football Gravity Predictive-Value Experiment",
         "",
         "## Research question",
         "",
-        "Do higher-Gravity attacking involvements predict improved attacking outcomes over the following 3, 5, or 10 seconds, or through the end of the current possession? This is an association study, not a causal estimate.",
+        "Do higher-Gravity attacking involvements predict improved attacking outcomes over the following 5–10 seconds? This is an in-sample association study, not out-of-sample prediction and not a causal estimate.",
         "",
         "## Leakage boundary",
         "",
@@ -923,6 +1189,7 @@ def _report(
         f"- Involvements with at least one valid future window: {len(unique_involvements):,}.",
         f"- Long-form outcome windows: {len(outcomes):,}.",
         f"- Matches: {outcomes['match_id'].nunique()}; player IDs: {outcomes['player_id'].nunique()}; possession clusters: {outcomes['possession_key'].nunique():,}.",
+        f"- Primary model rows: {len(primary)}; primary FDR family size: {len(PRIMARY_TESTS)}.",
         "- Gravity groups are bottom 25%, middle 50%, and top 25% within match, team, and on/off-ball state.",
         "- Player-match eligibility was inherited from the prior calibration thresholds; the Gravity formula was not recalculated or changed.",
     ]
@@ -948,17 +1215,19 @@ def _report(
             "- **Pitch-value proxy:** change in a transparent location-only value increasing with goal proximity and centrality; it is not a trained xT model.",
             "- **Target-xThreat proxy:** summed SkillCorner `player_targeted_xthreat` on successful future passes.",
             "",
-            "## Descriptive results",
+            "## Primary outcomes and descriptive results",
             "",
-            "Top-minus-bottom confidence intervals use possession-cluster bootstrap resampling. Shared possessions and overlapping player windows therefore remain together.",
+            "The confirmatory hierarchy is limited to five-second ball progression, ten-second pitch-value-proxy change, and ten-second teammate reception in space. All other combinations are exploratory. Top-minus-bottom intervals use possession-cluster bootstrap resampling.",
             "",
             "| Horizon | Outcome | Bottom | Middle | Top | Top − bottom | 95% bootstrap CI |",
             "|---|---|---:|---:|---:|---:|---:|",
         ]
     )
     selected_descriptives = descriptives.loc[
-        descriptives["horizon"].isin(["5s", "10s"])
-        & descriptives["outcome"].isin(primary_outcomes)
+        pd.Series(
+            list(zip(descriptives["horizon"], descriptives["outcome"])),
+            index=descriptives.index,
+        ).isin(PRIMARY_TESTS)
     ]
     for row in selected_descriptives.itertuples(index=False):
         binary = row.outcome_type == "binary"
@@ -973,33 +1242,40 @@ def _report(
     lines.extend(
         [
             "",
-            "## Interpretable models",
+            "## Controlled primary models",
             "",
-            "Binary outcomes use logistic regression; continuous outcomes use linear regression. The reported effect is per one-standard-deviation increase in mean Raw Gravity. Full models control for starting ball x-position and centrality, on/off-ball state, transition, set play, confidence, involvement duration, player role, and match-team fixed effects. Confidence intervals use possession-cluster robust standard errors.",
+            "Binary outcomes use logistic regression; continuous outcomes use linear regression. Coefficients are per one-standard-deviation increase in mean Raw Gravity. Models control for starting ball x-position and centrality, on/off-ball state, transition, set play, confidence, involvement duration, player role, and match-team fixed effects. Confidence intervals use possession-cluster robust standard errors. BH-adjusted p-values are calculated jointly across exactly these three controlled tests.",
             "",
-            "| Horizon | Outcome | Full controlled effect | 95% CI | Open-play effect | 95% CI |",
-            "|---|---|---:|---:|---:|---:|",
+            "| Horizon | Outcome | Controlled coefficient | 95% CI | n | Events | Raw p | BH-adjusted p | Open-play coefficient | Open-play n | LOMO sign stability |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
-    model_table = primary.merge(
-        open_play,
-        on=["horizon", "outcome"],
-        suffixes=("_all", "_open"),
-        how="left",
-    ).sort_values(["horizon", "outcome"])
-    for row in model_table.itertuples(index=False):
-        if row.effect_type_all == "log_odds":
-            full_effect = f"OR {row.odds_ratio_all:.3f}"
-            full_ci = f"[{row.odds_ratio_ci_low_all:.3f}, {row.odds_ratio_ci_high_all:.3f}]"
-            open_effect = f"OR {row.odds_ratio_open:.3f}" if np.isfinite(row.odds_ratio_open) else "n/a"
-            open_ci = f"[{row.odds_ratio_ci_low_open:.3f}, {row.odds_ratio_ci_high_open:.3f}]" if np.isfinite(row.odds_ratio_ci_low_open) else "n/a"
-        else:
-            full_effect = f"β {row.coefficient_all:.4f}"
-            full_ci = f"[{row.ci_low_all:.4f}, {row.ci_high_all:.4f}]"
-            open_effect = f"β {row.coefficient_open:.4f}" if np.isfinite(row.coefficient_open) else "n/a"
-            open_ci = f"[{row.ci_low_open:.4f}, {row.ci_high_open:.4f}]" if np.isfinite(row.ci_low_open) else "n/a"
+    for row in primary.sort_values(["horizon", "outcome"]).itertuples(index=False):
+        events = "n/a" if pd.isna(row.event_count) else f"{int(row.event_count):,}"
         lines.append(
-            f"| {row.horizon} | {OUTCOME_LABELS[row.outcome]} | {full_effect} | {full_ci} | {open_effect} | {open_ci} |"
+            f"| {row.horizon} | {OUTCOME_LABELS[row.outcome]} | {row.coefficient:.5f} | "
+            f"[{row.ci_low:.5f}, {row.ci_high:.5f}] | {int(row.n):,} | {events} | "
+            f"{row.p_value:.4g} | {row.p_value_adjusted_bh:.4g} | "
+            f"{row.open_play_coefficient:.5f} | {int(row.open_play_n):,} | "
+            f"{100.0 * row.sign_stability:.0f}% |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Leave-one-match-out robustness",
+            "",
+            "Each main controlled model was refit ten times, omitting one match at a time.",
+            "",
+            "| Horizon | Outcome | Refits | Coefficient range | Sign stability | Sign-flip match | Raw-significance-sensitive match |",
+            "|---|---|---:|---:|---:|---|---|",
+        ]
+    )
+    for row in primary.sort_values(["horizon", "outcome"]).itertuples(index=False):
+        lines.append(
+            f"| {row.horizon} | {OUTCOME_LABELS[row.outcome]} | {int(row.lomo_refits)} | "
+            f"[{row.coefficient_min:.5f}, {row.coefficient_max:.5f}] | "
+            f"{100.0 * row.sign_stability:.0f}% | {row.sign_driver_matches or 'none'} | "
+            f"{row.significance_sensitive_matches or 'none'} |"
         )
     lines.extend(
         [
@@ -1007,29 +1283,72 @@ def _report(
             "## Failure-condition audit",
             "",
             f"- **Sample too small:** {'YES' if len(unique_involvements) < 1000 else 'NO'} for the overall experiment; rare binary outcomes may still be underpowered and are omitted when fewer than {config.minimum_binary_events} events occur.",
-            "- **Positive unadjusted results disappearing after location controls:** "
-            + (", ".join(f"{row.horizon}/{row.outcome}" for row in location_disappear.itertuples(index=False)) if not location_disappear.empty else "none flagged")
+            "- **Primary effects sensitive to location controls:** "
+            + (", ".join(f"{row.horizon}/{row.outcome}" for row in location_sensitive.itertuples(index=False)) if not location_sensitive.empty else "none flagged")
             + ".",
-            "- **Effects potentially dependent on set pieces:** "
-            + (", ".join(f"{row.horizon}/{row.outcome}" for row in set_piece_flags.itertuples(index=False)) if not set_piece_flags.empty else "none flagged")
+            "- **Primary effects potentially dependent on set pieces:** "
+            + (", ".join(f"{row.horizon}/{row.outcome}" for row in set_piece_sensitive.itertuples(index=False)) if not set_piece_sensitive.empty else "none flagged")
             + ".",
-            f"- **Primary confidence intervals too wide for a general claim:** {'YES' if wide_intervals else 'NO'}.",
-            "- **Coefficient signs disagree across 3/5/10-second horizons:** "
-            + (", ".join(disagreements) if disagreements else "none flagged")
+            "- **Primary coefficient sign driven by one match:** "
+            + (", ".join(f"{row.horizon}/{row.outcome}" for row in sign_driven.itertuples(index=False)) if not sign_driven.empty else "none flagged")
             + ".",
             "",
             "## Limitations",
             "",
-            "This is a small observational sample with repeated players, multiple involvement windows within the same possession, and shared team outcomes across players. Possession clustering reduces but does not eliminate dependence. Dynamic-event labels and extrapolated tracking inherit provider error. Several outcomes are transparent proxies, not independently trained value models. Multiple outcomes and horizons create multiple-testing risk, and no causal interpretation is justified. Player role and spatial controls are coarse; unobserved tactics may explain both Gravity and future outcomes.",
+            "This is a small observational sample with repeated players, multiple involvement windows within the same possession, and shared team outcomes across players. Possession clustering reduces but does not eliminate dependence. Dynamic-event labels and extrapolated tracking inherit provider error. Pitch value and space are transparent proxies, not independently trained value models. The three primary tests receive FDR correction, while exploratory estimates should not be read confirmatorily. Player role and spatial controls are coarse; unobserved tactics may explain both Gravity and future outcomes.",
             "",
             "## Assessment",
             "",
-            conclusion,
+            conclusion + " No in-sample association reported here establishes causality or out-of-sample predictive performance.",
             "",
             f"**Experiment classification: `{assessment}`.**",
         ]
     )
     return "\n".join(lines) + "\n", assessment
+
+
+def analyse_predictive_outcomes(
+    outcomes: pd.DataFrame,
+    output_dir: str | Path,
+    input_involvements: int,
+    exclusions: Counter[str] | None = None,
+    config: PredictiveValueConfig | None = None,
+) -> dict[str, Any]:
+    """Fit, robustly audit, and report already constructed future windows."""
+
+    config = config or PredictiveValueConfig()
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    outcomes = standardize_gravity_predictor(outcomes)
+    descriptives = quartile_descriptives(outcomes, config)
+    base_models = annotate_primary_tests(fit_interpretable_models(outcomes, config))
+    lomo_models = leave_one_match_out_models(outcomes)
+    models = pd.concat([base_models, lomo_models], ignore_index=True, sort=False)
+    exclusions = exclusions or Counter()
+    report, assessment = _report(
+        outcomes,
+        descriptives,
+        models,
+        exclusions,
+        input_involvements,
+        config,
+    )
+    outcomes.to_csv(output / "involvement_future_outcomes.csv", index=False)
+    descriptives.to_csv(output / "quartile_descriptives.csv", index=False)
+    models.to_csv(output / "model_coefficients.csv", index=False)
+    (output / "predictive_value_report.md").write_text(report, encoding="utf-8")
+    unique_involvements = outcomes[list(INVOLVEMENT_KEY_COLUMNS)].drop_duplicates()
+    return {
+        "assessment": assessment,
+        "input_involvements": input_involvements,
+        "analysable_involvements": len(unique_involvements),
+        "outcome_rows": len(outcomes),
+        "matches": int(outcomes["match_id"].nunique()),
+        "players": int(outcomes["player_id"].nunique()),
+        "possession_clusters": int(outcomes["possession_key"].nunique()),
+        "exclusions": dict(exclusions),
+        "report_path": str(output / "predictive_value_report.md"),
+    }
 
 
 def run_predictive_value_experiment(
@@ -1039,11 +1358,9 @@ def run_predictive_value_experiment(
     output_dir: str | Path,
     config: PredictiveValueConfig | None = None,
 ) -> dict[str, Any]:
-    """Run the complete experiment and write auditable tables and report."""
+    """Construct all windows, then run the complete predictive experiment."""
 
     config = config or PredictiveValueConfig()
-    output = Path(output_dir)
-    output.mkdir(parents=True, exist_ok=True)
     involvements = pd.read_csv(involvements_path, low_memory=False)
     performances = pd.read_csv(performances_path, low_memory=False)
     for table in (involvements, performances):
@@ -1061,32 +1378,10 @@ def run_predictive_value_experiment(
     )
     involvements = assign_gravity_groups(involvements)
     outcomes, exclusions = construct_future_outcomes(data_root, involvements, config)
-    gravity_mean = float(outcomes["mean_raw_gravity"].mean())
-    gravity_std = float(outcomes["mean_raw_gravity"].std(ddof=0))
-    outcomes["gravity_z"] = (
-        outcomes["mean_raw_gravity"] - gravity_mean
-    ) / (gravity_std if gravity_std > 1e-9 else 1.0)
-    descriptives = quartile_descriptives(outcomes, config)
-    models = fit_interpretable_models(outcomes, config)
-    report, assessment = _report(
+    return analyse_predictive_outcomes(
         outcomes,
-        descriptives,
-        models,
-        exclusions,
+        output_dir,
         len(involvements),
-        config,
+        exclusions=exclusions,
+        config=config,
     )
-    outcomes.to_csv(output / "involvement_future_outcomes.csv", index=False)
-    descriptives.to_csv(output / "quartile_descriptives.csv", index=False)
-    models.to_csv(output / "model_coefficients.csv", index=False)
-    (output / "predictive_value_report.md").write_text(report, encoding="utf-8")
-    return {
-        "assessment": assessment,
-        "input_involvements": len(involvements),
-        "outcome_rows": len(outcomes),
-        "matches": int(outcomes["match_id"].nunique()),
-        "players": int(outcomes["player_id"].nunique()),
-        "possession_clusters": int(outcomes["possession_key"].nunique()),
-        "exclusions": dict(exclusions),
-        "report_path": str(output / "predictive_value_report.md"),
-    }

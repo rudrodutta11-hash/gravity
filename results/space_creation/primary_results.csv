@@ -1,0 +1,6 @@
+outcome,effect_type,controlled_coefficient,controlled_ci_low,controlled_ci_high,raw_p,bh_adjusted_p,controlled_n,event_count,possession_clusters,open_play_coefficient,open_play_ci_low,open_play_ci_high,open_play_n,matched_pairs,matched_high_minus_low,matched_ci_low,matched_ci_high,lomo_refits,lomo_sign_stability
+max_teammate_nearest_defender_gain_m,linear,0.184970,0.162604,0.207336,4.3303e-59,1.0826e-58,16098,,2606,0.189666,0.166796,0.212537,14982,3722,0.349088,0.307662,0.394740,10,1.0
+mean_teammate_density_5m_reduction,linear,0.007448,0.003248,0.011648,0.0005096,0.0006371,16098,,2606,0.004282,0.000784,0.007780,14982,3722,0.016120,0.008568,0.024745,10,1.0
+defender_reallocation_score,linear,0.228993,0.217505,0.240481,0.0,0.0,16098,,2606,0.222173,0.210920,0.233426,14982,3722,0.593971,0.573045,0.614632,10,1.0
+max_passing_lane_openness_gain_m,linear,-0.027704,-0.114732,0.059325,0.532676,0.532676,16098,,2606,-0.022057,-0.111294,0.067180,14982,3722,-0.372091,-0.591364,-0.182119,10,0.9
+measurable_teammate_space_created,log_odds,0.264621,0.215240,0.314002,8.3549e-26,1.3925e-25,16098,7884,2606,0.247923,0.197933,0.297914,14982,3722,0.207147,0.185116,0.229729,10,1.0

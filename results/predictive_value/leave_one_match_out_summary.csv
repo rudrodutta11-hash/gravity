@@ -1,0 +1,4 @@
+horizon,outcome,refits,minimum_coefficient,maximum_coefficient,sign_stability,sign_flip_match,raw_significance_sensitive_matches
+5s,ball_progression_m,10,-0.71874,-0.50849,1.0,none,none
+10s,pitch_value_change_proxy,10,-0.00807,-0.00497,1.0,none,none
+10s,teammate_received_in_space,10,-0.07220,-0.03122,1.0,none,"1886347,1925299"

@@ -1,0 +1,7 @@
+outcome,pairs,mean_high_minus_low,bootstrap_ci_low,bootstrap_ci_high
+max_teammate_nearest_defender_gain_m,3722,0.349088,0.307662,0.394740
+mean_teammate_density_5m_reduction,3722,0.016120,0.008568,0.024745
+defender_reallocation_score,3722,0.593971,0.573045,0.614632
+max_passing_lane_openness_gain_m,3722,-0.372091,-0.591364,-0.182119
+measurable_teammate_space_created,3722,0.207147,0.185116,0.229729
+space_exploited,3752,0.188000,0.167000,0.211000
