@@ -8,10 +8,11 @@ authors:
 version: 0.1.0
 date-released: 2026-07-16
 license: MIT
+repository-code: "https://github.com/rudrodutta11-hash/gravity"
+url: "https://github.com/rudrodutta11-hash/gravity"
 keywords:
   - football analytics
   - tracking data
   - defensive attention
   - spatial analytics
   - interpretable modelling
-

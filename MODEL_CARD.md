@@ -52,7 +52,7 @@ Raw data is not distributed with this repository. See `THIRD_PARTY_NOTICES.md` f
 
 ## Validation performed
 
-- 39 passing software tests;
+- 66 passing software tests, including 18 predictive-specific and 9 teammate-space-specific checks;
 - 12 synthetic tactical scenarios with 32 behavioural assertions;
 - one complete-match, six-player visual audit;
 - 150 selected high/medium/low/excluded pitch images and six short sequences;
@@ -60,6 +60,21 @@ Raw data is not distributed with this repository. See `THIRD_PARTY_NOTICES.md` f
 - 149 qualifying player-match performances and 108 unique players;
 - top/middle/bottom extreme review;
 - seven small parameter perturbations across six rank-stratified players.
+
+The leakage-controlled forward-outcome diagnostic used 11,867 analyzable
+involvements and 2,238 possession clusters. Its three preregistered primary
+controlled associations were statistically significant after FDR correction
+and negative. This is evidence against presenting Gravity as a standalone
+positive attacking-outcome metric in this sample; it is not evidence of
+causality or out-of-sample prediction.
+
+A separate teammate-space study used 16,228 involvement windows, 2,628
+possession clusters, and 160,980 teammate observations. Higher Gravity was
+provisionally associated with greater maximum teammate separation, a small
+reduction in local 5 m defensive density, and attributed defender
+reallocation after contextual controls. Passing-lane openness was null in the
+controlled model and negative in matched comparisons. The study is
+observational and does not prove that a selected player caused the space.
 
 The tested parameter variants produced rank correlations from `0.886` to `1.000` and mean top-frame Jaccard overlap from `0.877` to `1.000`.
 
@@ -80,6 +95,23 @@ The movement-heavy formulation may understate a winger who pins a defender witho
 ### Context and position
 
 Distance to goal and naturally crowded playing positions still influence Raw Gravity. Set plays are enriched among the highest-scoring frames.
+
+### Downstream-outcome interpretation
+
+Higher Gravity was associated with lower immediate ball progression,
+pitch-value-proxy change, and teammate reception in space in the available
+sample. Congestion or successful defensive constraint may explain this
+pattern. Gravity should not be described as predicting improved attacking
+outcomes.
+
+### Teammate-space attribution
+
+The first teammate-space experiment received a `provisional_support`
+classification, but two outcomes—the attributed binary criterion and
+reallocation score—partly reuse Gravity contributor identification. The
+independent nearest-defender and density outcomes are more informative;
+passing-lane openness did not support the hypothesis. Matched comparisons do
+not identify causality.
 
 ### Sample and provider dependence
 
@@ -104,5 +136,11 @@ Do not interpret a provisional percentile as a universal ability score. Manual s
 
 ## Current readiness
 
-The model is suitable for broader research testing and portfolio demonstration. It is not ready for production scouting, universal ratings, or causal interpretation.
+The model is an empirically evaluated and visually audited research prototype
+suitable for broader research testing and portfolio demonstration. It is not
+ready for production scouting, universal ratings, causal interpretation, or
+claims of improved attacking-outcome prediction.
 
+See [`results/predictive_value/`](results/predictive_value/README.md) and
+[`results/space_creation/`](results/space_creation/README.md) for lightweight
+public evidence summaries.
