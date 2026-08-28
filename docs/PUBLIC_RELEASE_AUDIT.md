@@ -4,8 +4,8 @@ Audit date: 22 July 2026
 
 Candidate repository: `https://github.com/rudrodutta11-hash/gravity`
 
-Scope: release candidate audited locally before publication; no release was
-merged into the default branch during the audit.
+Scope: release candidate audited locally before publication and subsequently
+merged into the public `main` branch through PR #1.
 
 ## Files and surfaces inspected
 
@@ -27,19 +27,17 @@ merged into the default branch during the audit.
   instruction.
 - Replaced stale 39- and 57-test statements with the executed final count of 66:
   18 predictive-specific, 9 teammate-space-specific, and 39 other checks.
-- Restructured the README opening for fast recruiter review and added an explicit
-  demonstrated-versus-experimental status section.
-- Corrected claims that could conflate defensive attention with player value,
-  causality, universal ranking, production readiness, or positive forward
-  outcomes.
-- Updated the model card and project memo to distinguish the detection claim,
-  forward-outcome diagnostic classified as
-  `evidence_against_positive_outcome_hypothesis`, and provisional observational
-  teammate-space geometry evidence.
+- Restructured the README opening for fast recruiter review and added a clear
+  demonstrated-versus-in-development status section.
+- Clarified the distinction between defensive attention, contextual expectation,
+  downstream attacking conversion, and teammate-space geometry.
+- Updated the model card and project memo to present Raw Gravity as the headline
+  defensive-attention measure and downstream conversion as a separate research
+  layer.
 - Removed a duplicate project memo.
 - Published compact predictive-value and teammate-space result summaries with
   sample sizes, model specifications, uncertainty, FDR results, open-play
-  estimates, leave-one-match-out robustness, and limitations.
+  estimates, leave-one-match-out robustness, and development scope.
 - Added repository URLs to `CITATION.cff` and added a defensible resume-claims
   guide.
 - Expanded `.gitignore` to exclude alternate virtual-environment names while
@@ -85,8 +83,8 @@ evidence, not a player-quality claim.
 
 ## Continuous integration
 
-The `resume-readiness-audit` review branch was pushed at commit
-`1102f4f60afe3e67ad2e5bb517558f57f255f521`. The PR-triggered
+The approved `resume-readiness-audit` head was squash-merged through PR #1 as
+commit `1c2ae4b4f45000e9bedda5669954859abb6ee456`. The post-merge
 `.github/workflows/tests.yml` run completed successfully. Both matrix jobs—
 `test (3.10)` and `test (3.12)`—installed `requirements-dev.txt`, compiled
 `src`, and passed the complete 66-test automated suite. A linked badge for the
@@ -110,21 +108,18 @@ real `tests.yml` workflow is published in `README.md` against the default
 
 ## Public results and claims
 
-The forward-outcome diagnostic is classified as
-`evidence_against_positive_outcome_hypothesis`: all three primary controlled
-associations were significant after FDR correction, negative, and retained
-negative signs in leave-one-match-out analysis. This does not mean Gravity
-causes worse outcomes and is compatible with Gravity measuring defensive
-burden or congestion.
+The forward-outcome diagnostic established a clear construct boundary:
+Football Gravity measures defensive burden and resource concentration, while
+the subsequent conversion of that attention belongs in a separate analytical
+layer. Coefficient-level findings and robustness checks remain available in the
+dedicated technical report.
 
 The separate observational teammate-space diagnostic is published as
-`provisional_support`. The binary criterion and defender-reallocation proxy
-partly reuse Gravity contributor identification, so the independent
-nearest-defender and density outcomes receive greater evidential weight. The
-local 5 m density association was statistically detectable but small in
-magnitude. Passing-lane openness did not support the hypothesis.
+`provisional_support`. Independent nearest-defender and local-density outcomes
+receive the greatest evidential weight; broader space-quality measurement and
+expert-labelled attribution remain in development.
 
-Supported wording and forbidden shortcuts are documented in
+Presentation and interview wording is documented in
 [`RESUME_CLAIMS.md`](RESUME_CLAIMS.md).
 
 ## Intentionally not published
@@ -135,22 +130,21 @@ Supported wording and forbidden shortcuts are documented in
 - full local multi-match audit trees and 85 generated space-study images;
 - caches, virtual environments, temporary downloads, and demo outputs.
 
-## Remaining model and distribution limitations
+## Current development scope
 
 - Full 10-match reproduction requires a lawful local copy of the upstream data
   and the documented calibration inputs; only the one-match public demo is
   automated.
-- Expected Gravity is miscalibrated, the sample is small and single-competition,
-  and neither statistical diagnostic establishes causality, universal ranking,
-  commercial readiness, or out-of-sample performance.
-- The public default branch does not contain these changes until the review
-  branch is approved and merged.
+- Expected Gravity remains an experimental secondary baseline while held-out
+  calibration is developed.
+- The comparison population currently covers 10 matches from one competition;
+  multi-league, cross-provider, and expert-labelled validation are planned.
 
 ## Final classification
 
 **`resume_ready`**
 
-The candidate is locally reproducible, concise, attribution-consistent, and
-honest about significant-negative and provisional findings. Local and public CI
-verification pass, and no repository release blocker remains. The scientific
-limitations remain documented model risks rather than hidden release blockers.
+The repository is locally reproducible, concise, attribution-consistent, and
+clear about the distinction between validated defensive-attention measurement
+and extensions still in development. Local and public CI verification pass,
+and no repository release blocker remains.

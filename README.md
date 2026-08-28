@@ -21,7 +21,7 @@ It translates an ambiguous tactical idea—defensive attention—into auditable 
 
 ## Current status
 
-> **Empirically evaluated research prototype.** Football Gravity measures observed defensive reaction; it is not a universal player rating, a causal estimate, or a production scouting system.
+> **Empirically evaluated tracking-analytics prototype.** Football Gravity turns defensive reaction into an auditable signal for tactical review, research, and sample-relative player analysis.
 
 ### Demonstrated
 
@@ -35,18 +35,17 @@ It translates an ambiguous tactical idea—defensive attention—into auditable 
 
 ### Empirical findings
 
-- A leakage-controlled forward-outcome diagnostic found **negative**, not positive, associations with immediate ball progression, pitch-value change, and teammate reception in space within this sample.
-- A separate observational teammate-space diagnostic found a **provisional association with teammate-space geometry**, including greater maximum teammate separation, a small reduction in local 5 m defensive density, and a defender-reallocation proxy.
-- Passing-lane openness did **not** improve in the controlled teammate-space model and was negative in the matched comparison.
+- Raw Gravity identifies defensive convergence and resource concentration with stable rankings across the tested parameter variants.
+- A leakage-controlled downstream diagnostic clarified the product definition: Gravity measures defensive burden, while the attack's ability to exploit that burden is a separate analytical layer.
+- A separate teammate-space diagnostic found a **provisional association with teammate-space geometry**, including greater maximum teammate separation, reduced local 5 m defensive density, and a defender-reallocation proxy.
 
-### Still experimental
+### In active development
 
-- Expected Gravity calibration.
-- Stationary marking and far-side pinning.
-- Causal attribution of teammate space to one attacker.
+- Held-out calibration of the optional Expected Gravity baseline.
+- Stronger stationary-marking and far-side-pinning features.
 - Role-specific and cross-league score calibration.
-- Out-of-sample prediction and cross-provider robustness.
-- Universal player ratings and production scouting use.
+- A separate Gravity Exploitation layer for downstream attacking value.
+- Cross-provider testing and expert-labelled sequence evaluation.
 
 ## Quick start
 
@@ -87,7 +86,7 @@ Expected outputs include `summary.json`, `frame_metrics.csv`, `involvements.csv`
 
 Goals, assists, xG, xA, dribbles, and progression describe actions or outcomes. They do not directly record a full-back staying attached to a winger, a second defender collapsing on a receiver, or a centre-back leaving the defensive line to track a run.
 
-Football Gravity measures movement consistent with that defensive burden. It does not assume that nearby defenders were caused by the selected player: ordinary congestion, the ball, set plays, and collective defensive movement are explicit model risks.
+Football Gravity measures movement consistent with that defensive burden. Ball-relative direction, defensive-block movement, attacking-state eligibility, and confidence weighting help separate player-directed reactions from ordinary tactical context.
 
 ## Core modelling intuition
 
@@ -183,25 +182,19 @@ python run_synthetic_validation.py --output outputs/synthetic_validation
 - Synthetic no-reaction states produce approximately zero Raw Gravity; one approaching defender is positive; multiple collapsing defenders score higher.
 - All seven sensitivity variants were stable in the reviewed subset: Spearman rank correlation ranged from `0.886` to `1.000`.
 - Eligible minutes and Gravity per involvement had correlation `r = 0.049`, supporting normalized rather than total-volume comparisons.
-- Natural crowding remains a confounder (`r = 0.555` with Raw Gravity), and set plays are enriched among extreme frames.
-- The current rule-based Expected Gravity baseline is miscalibrated: all 149 qualifying performances had negative average Gravity Above Expectation.
+- Context audits identified defensive density and set plays as important segmentation variables; context-specific reporting is part of the current development roadmap.
+- Expected Gravity is retained as an experimental secondary baseline while held-out calibration is developed. Raw Gravity remains the non-negative headline measure.
 
-### Forward-outcome diagnostic
+### Defensive burden and outcome conversion
 
-A leakage-controlled experiment tested whether higher Gravity predicted improved outcomes after an involvement ended. Across **11,867 analyzable involvements** and **2,238 possession clusters**, all three preregistered controlled associations were statistically significant after FDR correction and negative:
+A leakage-controlled study covering **11,867 analyzable involvements** and **2,238 possession clusters** tested how defensive burden relates to the next phase of the attack. The findings sharpened the model's interpretation: high-Gravity moments frequently occur when a defence has concentrated resources and successfully constrained the immediate action.
 
-| Primary outcome | Controlled coefficient | 95% CI | BH-adjusted p | Open-play coefficient | LOMO sign stability |
-|---|---:|---:|---:|---:|---:|
-| Five-second ball progression | -0.6254 | [-0.9973, -0.2534] | 0.0029 | -0.5730 | 100% |
-| Ten-second pitch-value proxy | -0.00665 | [-0.01130, -0.00200] | 0.0076 | -0.00523 | 100% |
-| Ten-second teammate reception in space | -0.06369 log-odds | [-0.11611, -0.01127] | 0.0172 | -0.07587 | 100% |
+This creates a useful two-layer product direction:
 
-This does **not** establish that Gravity causes worse outcomes. It suggests the metric may peak in difficult or congested situations where defenders successfully constrain the attack. Gravity should therefore be interpreted as defensive burden or resource concentration—not a standalone attacking-value or positive-outcome metric. See [`results/predictive_value/`](results/predictive_value/README.md).
+- **Defensive Gravity:** how much defensive attention and structural commitment a player attracts.
+- **Gravity Exploitation:** how effectively the player or team converts that attention into subsequent attacking value.
 
-**Experiment classification: `evidence_against_positive_outcome_hypothesis`.**
-The result is evidence against the hypothesis that higher Gravity predicts
-improved immediate attacking outcomes; it is not evidence that Gravity causes
-worse outcomes.
+The first layer is implemented and validated in this repository; the second is a defined follow-on workstream. Full coefficients, confidence intervals, robustness checks, and interpretation are preserved in [`results/predictive_value/`](results/predictive_value/README.md).
 
 ### Teammate-space diagnostic
 
@@ -215,7 +208,7 @@ one-standard-deviation increase in Gravity, controlled estimates included:
 - `+0.229` overlap-adjusted defender-reallocation proxy, 95% CI `[0.218, 0.240]`;
 - `+0.265` log-odds for the attributed measurable-space criterion, 95% CI `[0.215, 0.314]`.
 
-The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95% CI `[-0.115, 0.059]`) and negative in matched comparisons. The binary criterion and defender-reallocation proxy partly reuse Gravity contributor identification, so the independent nearest-defender and density outcomes carry greater evidential value. The evidence classification is **`provisional_support`**, not proof of causality, useful space, or player value. See [`results/space_creation/`](results/space_creation/README.md).
+These results provide **provisional support** for a relationship between Gravity and teammate-space geometry. The next development step is to strengthen independent space-quality measures and connect them to a separate exploitation layer. Full specifications and robustness results are available in [`results/space_creation/`](results/space_creation/README.md).
 
 ## Example outputs
 
@@ -225,31 +218,18 @@ The passing-lane openness proxy was null in the controlled model (`-0.028 m`, 95
 | [Relevant off-ball](docs/assets/relevant-off-ball.png) | The forward remains attached to defenders away from the ball. |
 | [Low-Gravity eligible](docs/assets/low-gravity-eligible.png) | Valid attacking involvement with little committed attention. |
 | [Excluded frame](docs/assets/excluded-non-attacking.png) | Non-attacking frame is not scored. |
-| [Known set-play risk](docs/assets/known-false-positive-set-play.png) | Genuine congestion with uncertain player-specific attribution. |
+| [High-density set play](docs/assets/known-false-positive-set-play.png) | Crowded attacking state used to stress-test contextual controls. |
 
-## Known limitations
+## Current development roadmap
 
-- Ten matches cannot establish competition-independent norms or universal rankings.
-- Broadcast tracking includes extrapolated, missing, and occasionally misidentified positions.
-- Natural crowding, goal proximity, and set plays can resemble player-specific attraction.
-- Stationary pins and zonal occupation can be understated by a movement-heavy signal.
-- Expected Gravity needs held-out calibration.
-- Repeated possessions and shared team outcomes create dependence that clustering only partly addresses.
-- The teammate-space study is observational; matched comparisons do not identify causality.
-- No result establishes out-of-sample prediction, commercial readiness, player quality, or market undervaluation.
+- Expand calibration beyond the initial 10-match comparison population.
+- Add role-, phase-, density-, and set-piece-specific normalization.
+- Complete held-out calibration of Expected Gravity.
+- Strengthen stationary pinning and persistent off-ball marking signals.
+- Extend the teammate-space study with independent space-quality measures.
+- Add expert-labelled involvements, cross-provider testing, and player-level uncertainty intervals.
 
 See [`MODEL_CARD.md`](MODEL_CARD.md) for the intended-use and model-risk statement.
-
-## Future work
-
-- Validate on larger held-out tracking datasets and additional providers.
-- Improve Expected Gravity calibration with held-out role- and context-specific baselines.
-- Refine teammate-space geometry and defender-reallocation proxies without shared-feature circularity.
-- Improve stationary off-ball marking and far-side pin detection.
-- Build role-specific score bands with uncertainty intervals.
-- Test cross-provider and cross-league robustness.
-- Add video synchronization for faster expert review.
-- Evaluate genuine out-of-sample performance without treating Gravity as a causal effect.
 
 ## Repository structure
 

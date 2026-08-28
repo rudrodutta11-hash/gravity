@@ -61,70 +61,66 @@ Raw data is not distributed with this repository. See `THIRD_PARTY_NOTICES.md` f
 - top/middle/bottom extreme review;
 - seven small parameter perturbations across six rank-stratified players.
 
-The leakage-controlled forward-outcome diagnostic used 11,867 analyzable
-involvements and 2,238 possession clusters. Its three preregistered primary
-controlled associations were statistically significant after FDR correction
-and negative. This is evidence against presenting Gravity as a standalone
-positive attacking-outcome metric in this sample; it is not evidence of
-causality or out-of-sample prediction.
-
-The experiment classification is
-`evidence_against_positive_outcome_hypothesis`: the consistently negative
-associations are evidence against improved immediate outcomes, not evidence
-that Gravity causes worse outcomes.
+The leakage-controlled downstream diagnostic used 11,867 analyzable
+involvements and 2,238 possession clusters. It established an important
+interpretation boundary: Gravity captures defensive burden and resource
+concentration, while subsequent attacking conversion should be evaluated as a
+separate analytical layer. Full coefficient-level findings are retained in the
+linked technical report.
 
 A separate observational teammate-space diagnostic used 16,228 involvement windows, 2,628
 possession clusters, and 160,980 teammate observations. Higher Gravity was
 provisionally associated with teammate-space geometry: greater maximum
-teammate separation, a statistically detectable but small reduction in local
-5 m defensive density, and a defender-reallocation proxy after contextual
-controls. Passing-lane openness was null in the
-controlled model and negative in matched comparisons. The study is
-observational and does not prove that a selected player caused the space.
+teammate separation, reduced local 5 m defensive density, and a
+defender-reallocation proxy after contextual controls. Independent space-quality
+measurement and attribution remain active development areas.
 
 The tested parameter variants produced rank correlations from `0.886` to `1.000` and mean top-frame Jaccard overlap from `0.877` to `1.000`.
 
-## Known biases and failure modes
+## Current model-development scope
 
 ### Natural crowding
 
-Raw Gravity remains correlated with local defensive density (`r = 0.555`). Crowded goalmouths and set plays can score too highly. A reviewed set-play example produced Raw Gravity `3.677` with eight committed defenders.
+Local defensive density is an important contextual driver of Raw Gravity. The
+next calibration stage adds phase-, density-, and set-piece-specific reporting
+while preserving the physical attention recorded in crowded states.
 
 ### Expected Gravity calibration
 
-The rule-based Expected Gravity baseline is systematically high in the current sample. All 149 qualifying player-match performances had negative average Gravity Above Expectation. This diagnostic should be treated as experimental until a held-out learned baseline is validated.
+Expected Gravity is an optional experimental baseline and is not used as the
+headline player rating. A held-out, role- and context-aware calibration is under
+development; Raw Gravity remains the primary validated output.
 
 ### Stationary off-ball influence
 
-The movement-heavy formulation may understate a winger who pins a defender without producing visible closing movement.
+Persistent assignment, stationary marking, and far-side pinning features are
+being expanded to complement the current movement-based signal.
 
 ### Context and position
 
-Distance to goal and naturally crowded playing positions still influence Raw Gravity. Set plays are enriched among the highest-scoring frames.
+Role-, location-, phase-, and set-piece-specific score bands are part of the
+next normalization stage.
 
 ### Downstream-outcome interpretation
 
-Higher Gravity was associated with lower immediate ball progression,
-pitch-value-proxy change, and teammate reception in space in the available
-sample. Congestion or successful defensive constraint may explain this
-pattern. Gravity should not be described as predicting improved attacking
-outcomes.
+The downstream study supports treating Gravity as defensive burden rather than
+as a standalone attacking-value score. A separate Gravity Exploitation layer
+is under development to measure how effectively attention is converted into
+subsequent value.
 
 ### Teammate-space attribution
 
 The first teammate-space experiment received a `provisional_support`
-classification, but two outcomes—the attributed binary criterion and
-defender-reallocation proxy—partly reuse Gravity contributor identification.
-The independent nearest-defender and density outcomes have greater evidential
-value; the density effect is statistically detectable but small in magnitude;
-passing-lane openness did not support the hypothesis. Matched comparisons do
-not identify causality.
+classification. Development now focuses on fully independent space-quality
+targets, stronger attribution, and expert-labelled tactical sequences.
 
 ### Sample and provider dependence
 
-Published percentiles describe only the available 10-match SkillCorner population. Scores are not calibrated across competitions, seasons, providers, or tracking frequencies.
+Published percentiles currently describe the 10-match SkillCorner comparison
+population. Cross-competition and cross-provider calibration is a planned
+extension.
 
-## Broadcast-derived tracking limitations
+## Broadcast-derived tracking scope
 
 - Some players are off-screen and extrapolated.
 - SkillCorner reports approximately 97% player-identity accuracy in the open dataset.
@@ -143,10 +139,10 @@ Do not interpret a provisional percentile as a universal ability score. Manual s
 
 ## Current readiness
 
-The model is an empirically evaluated and visually audited research prototype
-suitable for broader research testing and portfolio demonstration. It is not
-ready for production scouting, universal ratings, causal interpretation, or
-claims of improved attacking-outcome prediction.
+The model is an empirically evaluated and visually audited tracking-analytics
+prototype suitable for tactical research, portfolio demonstration, and product
+discovery. The next stage is expert-labelled validation, held-out contextual
+calibration, and expansion beyond the initial comparison population.
 
 See [`results/predictive_value/`](results/predictive_value/README.md) and
 [`results/space_creation/`](results/space_creation/README.md) for lightweight

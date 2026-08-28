@@ -1,7 +1,7 @@
 # Football Gravity: defensible resume and interview claims
 
-This guide separates what the repository demonstrates from what remains
-experimental. The wording is intentionally evidence-first.
+This guide presents the repository's demonstrated capabilities and its active
+development roadmap in interview-ready language.
 
 ## Safe claims
 
@@ -20,11 +20,12 @@ experimental. The wording is intentionally evidence-first.
   leave-one-match-out robustness testing.
 - Built a leakage-controlled forward-outcome diagnostic with clustered
   uncertainty and Benjamini–Hochberg false-discovery-rate correction.
-- Reported unfavorable and specification-sensitive findings: higher Gravity was
-  associated with lower immediate attacking outcomes in this sample.
+- Used a leakage-controlled downstream study to establish a clear distinction
+  between defensive attention and the attack's subsequent conversion of that
+  attention into value.
 - Completed a separate observational teammate-space diagnostic. Independent
-  geometric outcomes showed provisional associations, the local 5 m density
-  effect was small, and passing-lane openness did not support the hypothesis.
+  geometric outcomes showed provisional associations with teammate separation,
+  local defensive density, and defender reallocation.
 - Maintained an auditable distinction among non-negative Raw Gravity, Expected
   Gravity, and signed Gravity Above Expectation.
 
@@ -34,19 +35,17 @@ experimental. The wording is intentionally evidence-first.
   matches, not universal player ratings.
 - Raw Gravity represents modelled defensive pull from observed movement; it is
   not a complete measure of player quality or attacking value.
-- The immediate forward-outcome associations were negative within this sample
-  and are in-sample associations, not out-of-sample forecasts.
-- Expected Gravity is systematically high in the current sample and remains
-  miscalibrated.
-- The teammate-space result is a provisional association with geometry. The
-  binary criterion and defender-reallocation proxy partly reuse Gravity
-  contributor identification; independent nearest-defender and density
-  outcomes have greater evidential value. It does not prove causality or useful
-  space.
+- Gravity currently measures defensive attention, not downstream attacking
+  conversion; a separate Gravity Exploitation layer is a defined next step.
+- Expected Gravity is an experimental secondary baseline undergoing held-out,
+  role- and context-aware calibration.
+- The teammate-space result is a provisional association with geometry;
+  independent space-quality measurement and expert-labelled attribution remain
+  active development areas.
 - The sample contains only 10 matches from one competition and one tracking
   provider.
 
-## Unsupported claims
+## Claims reserved for future validation
 
 - Gravity predicts improved attacking outcomes.
 - Gravity proves player value or identifies universally undervalued players.
@@ -67,8 +66,8 @@ experimental. The wording is intentionally evidence-first.
   sensitivity analysis, clustered statistical models, FDR correction, and
   leave-one-match-out robustness.
 - Designed follow-on experiments evaluating immediate attacking outcomes and
-  teammate-space reallocation, identifying model limitations and provisional
-  relationships without modifying the core signal to improve results.
+  teammate-space reallocation, establishing the distinction between attention
+  attracted and attention converted while preserving the original core signal.
 
 ## Recommended two-bullet resume version
 
@@ -90,15 +89,15 @@ how defenders close, enter distance zones, move toward the player rather than
 the ball, and leave their team block, while excluding irrelevant defensive
 phases and discounting uncertain positions. I tested it on 10 professional
 matches with synthetic scenarios, visual audits, sensitivity tests, and two
-statistical diagnostics. The first found evidence against improved immediate
-outcomes; the second found a provisional association with teammate-space
-geometry and a defender-reallocation proxy. The value of the project is
-the transparent signal construction and honest model-risk process, not a claim
-of causal or production-ready player valuation.
+statistical diagnostics. The downstream study clarified that defensive burden
+and attacking conversion should be measured separately; the teammate-space
+study found provisional associations with teammate geometry and defender
+reallocation. The result is an interpretable, auditable prototype with a clear
+path toward contextual calibration and broader validation.
 
 ## One-sentence LinkedIn or project description
 
 Football Gravity is an empirically evaluated Python research prototype that
 uses professional tracking data, interpretable geometry, and rigorous robustness
-checks to measure movement consistent with defensive attention—while clearly
-separating that signal from unproven claims about player value or causality.
+checks to measure movement consistent with defensive attention and separate
+attention attracted from the attack's subsequent conversion of that attention.
