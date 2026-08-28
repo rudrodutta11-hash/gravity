@@ -24,6 +24,12 @@ The primary output, Raw Gravity, is non-negative. Expected Gravity is a contextu
 - gambling, medical, disciplinary, or contractual decisions;
 - claiming that a high score proves player quality.
 
+**Development pathway:** any expansion into scouting decision support will use
+human-in-the-loop review, role-specific held-out calibration, multi-provider
+replication, uncertainty intervals, and prospective testing against existing
+workflows. Raw Gravity will remain an interpretable input rather than an
+automated decision rule.
+
 ## Data source
 
 Development and validation used 10 public 2024/25 Australian A-League matches from [SkillCorner Open Data](https://github.com/SkillCorner/opendata). The data is broadcast-derived tracking at 10 Hz and includes detected and extrapolated positions.
@@ -39,6 +45,11 @@ Raw data is not distributed with this repository. See `THIRD_PARTY_NOTICES.md` f
 - A trailing defensive centroid is a useful, imperfect reference for structural displacement.
 - Confidence weighting partially reflects the lower reliability of extrapolated positions.
 - Involvement windows are more meaningful units than isolated 0.1-second frames.
+
+**Assumption-testing plan:** compare the centroid baseline with defensive-line
+and assignment-based references, repeat headline metrics on detected-only and
+confidence-stratified samples, and use blinded sequence review to test whether
+eligibility and involvement boundaries match tactical judgment.
 
 ## Outputs
 
@@ -131,11 +142,25 @@ extension.
 
 Detected positions receive weight `1.0`; extrapolated positions receive `0.65` by default. Results retain confidence indicators rather than treating every coordinate equally.
 
+**Planned data validation:** repeat results across extrapolation weights and a
+detected-only subset, add synchronized video or body-orientation features where
+licensing permits, and ask independent football reviewers to label defender
+responsibility and player-directed reactions without seeing the model score.
+
 ## Interpretation warning
 
 Football Gravity measures movement consistent with defensive attention. It does not prove why a defender moved, whether the selected player caused the movement, or whether the attack produced value.
 
+**Planned attribution test:** build a blinded expert-labelled sequence set,
+compare player-directed versus ball-directed judgments with defender-level
+model contributions, and validate the frozen specification on unseen matches.
+
 Do not interpret a provisional percentile as a universal ability score. Manual sequence review remains part of the validation process.
+
+**Planned score calibration:** publish role-specific percentiles with bootstrap
+uncertainty only after expanding to additional competitions and providers, then
+measure season-to-season and provider-to-provider stability before presenting a
+broader rating.
 
 ## Current readiness
 

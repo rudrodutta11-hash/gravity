@@ -37,7 +37,7 @@ It translates an ambiguous tactical idea—defensive attention—into auditable 
 
 - Raw Gravity identifies defensive convergence and resource concentration with stable rankings across the tested parameter variants.
 - A leakage-controlled downstream diagnostic clarified the product definition: Gravity measures defensive burden, while the attack's ability to exploit that burden is a separate analytical layer.
-- A separate teammate-space diagnostic found a **provisional association with teammate-space geometry**, including greater maximum teammate separation, reduced local 5 m defensive density, and a defender-reallocation proxy.
+- A separate teammate-space diagnostic found a **provisional association with teammate-space geometry**, including greater maximum teammate separation, reduced local 5 m defensive density, and a defender-reallocation proxy. The next validation phase adds independent space-quality targets, expert labels, and held-out matches.
 
 ### In active development
 
@@ -163,10 +163,10 @@ Validation tests behaviour, not whether recognizable attackers rank highly:
 
 1. Twelve synthetic tactical scenarios test no reaction, one closer, multiple collapsers, crowding, collective shifting, counters, goalkeeper circulation, far-side pins, and excluded states.
 2. Thirty-two behavioural assertions test non-negativity, ordering, eligibility, confidence handling, and tactical edge cases.
-3. Complete-match and multi-match visual audits include high-, medium-, low-, excluded, and known-risk moments.
+3. Complete-match and multi-match visual audits include high-, medium-, low-, excluded, and contextual stress-test moments.
 4. Seven parameter perturbations test ranking and timestamp stability without retuning the core formula.
-5. Eighteen predictive-specific tests cover leakage boundaries, possession windows, orientation, event-team filtering, synthetic positive/null recovery, possession clustering, and report classification.
-6. Nine teammate-space tests cover geometry, persistence, overlap attribution, matched-context integrity, known-positive/null recovery, and conservative evidence classification.
+5. Eighteen predictive-specific tests cover leakage boundaries, possession windows, orientation, event-team filtering, synthetic positive/no-effect recovery, possession clustering, and report classification.
+6. Nine teammate-space tests cover geometry, persistence, overlap attribution, matched-context integrity, known-positive/no-effect recovery, and conservative evidence classification.
 
 Run the suite with:
 
@@ -229,7 +229,7 @@ These results provide **provisional support** for a relationship between Gravity
 - Extend the teammate-space study with independent space-quality measures.
 - Add expert-labelled involvements, cross-provider testing, and player-level uncertainty intervals.
 
-See [`MODEL_CARD.md`](MODEL_CARD.md) for the intended-use and model-risk statement.
+See [`MODEL_CARD.md`](MODEL_CARD.md) for the intended-use and model-governance statement.
 
 ## Repository structure
 
@@ -241,7 +241,7 @@ gravity/
 ├── src/                         # model, adapters, validation, reporting
 ├── tests/                       # 66 automated tests
 ├── scripts/                     # demo download and reproduction
-├── docs/                        # memo, model-risk and resume guidance
+├── docs/                        # memo, model-governance and resume guidance
 ├── docs/assets/                 # selected lightweight visuals
 ├── results/                     # aggregate public evidence only
 ├── data/                        # catalogue and raw-data instructions

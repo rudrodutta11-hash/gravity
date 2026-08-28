@@ -17,10 +17,10 @@ The predictive-specific suite contains 18 tests, including checks that:
 - opponent events are excluded;
 - the possession-end window does not define retention;
 - set-piece removal changes only the open-play sample;
-- known-positive and known-null synthetic effects are recovered appropriately;
+- known-positive and known-zero-effect synthetic effects are recovered appropriately;
 - involvements in one possession share a cluster identifier;
-- controlled synthetic reports recover positive, significant-negative, and
-  non-detectable evidence states appropriately.
+- controlled synthetic reports recover positive, inverse, and non-detectable
+  evidence states appropriately.
 
 ## Sample integrity
 

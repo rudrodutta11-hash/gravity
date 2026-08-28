@@ -22,17 +22,36 @@ but small reduction in average 5 m defensive density, and a
 defender-reallocation proxy after contextual controls. The positive signs
 remained in open play and all ten leave-one-match-out refits.
 
+**Planned strengthening:** repeat the geometry study on held-out matches,
+publish role- and phase-specific estimates with uncertainty, and add expert
+labels for whether the measured space was tactically usable.
+
 Passing-lane openness did not support the hypothesis: its controlled estimate
 was null, and its matched high-minus-low estimate was negative.
+
+**Planned lane refinement:** replace the single geometric proxy with a
+directional lane model that incorporates intended receiver, ball trajectory,
+defender interception time, run timing, and body orientation where available.
+The revised measure will be checked against blinded video or sequence labels
+before being used as a product claim.
 
 The attributed binary criterion and defender-reallocation proxy partly reuse
 the defender-contributor identification used by Gravity. The independent
 nearest-defender and density outcomes therefore have greater evidential value.
 Matching is observational and does not identify causality.
 
+**Planned attribution test:** define space outcomes independently of Gravity's
+contributor rules, have reviewers label prior defender responsibility without
+seeing the score, and validate the frozen attribution model on unseen
+possessions.
+
 **Evidence classification: `provisional_support`.** This is not proof that the
 selected player caused the observed geometry, that any space had value, or that
 the metric generalizes beyond the sample.
+
+**Resolution milestone:** require the positive direction to persist in open
+play, across roles, across providers, and under expert-labelled validation
+before upgrading the evidence classification.
 
 ## Files
 
@@ -41,7 +60,7 @@ the metric generalizes beyond the sample.
 - [`matched_context_summary.csv`](matched_context_summary.csv): high-minus-low
   comparisons within similar tactical contexts.
 - [`test_and_integrity_summary.md`](test_and_integrity_summary.md): attribution,
-  overlap, failure-mode, and test coverage.
+  overlap, contextual stress-test, and test coverage.
 
 The implementation is in
 [`src/space_creation_validation.py`](../../src/space_creation_validation.py).

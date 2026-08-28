@@ -25,7 +25,9 @@ development roadmap in interview-ready language.
   attention into value.
 - Completed a separate observational teammate-space diagnostic. Independent
   geometric outcomes showed provisional associations with teammate separation,
-  local defensive density, and defender reallocation.
+  local defensive density, and defender reallocation; the planned validation
+  phase adds independent space-quality targets, expert labels, and held-out
+  matches.
 - Maintained an auditable distinction among non-negative Raw Gravity, Expected
   Gravity, and signed Gravity Above Expectation.
 
@@ -45,6 +47,12 @@ development roadmap in interview-ready language.
 - The sample contains only 10 matches from one competition and one tracking
   provider.
 
+**Resolution plan:** expand to held-out matches and a second provider, calibrate
+Expected Gravity by role and tactical phase, add expert-labelled involvements,
+and publish uncertainty-aware score bands. Downstream attacking conversion will
+be evaluated as a separate Gravity Exploitation layer rather than folded into
+Raw Gravity.
+
 ## Claims reserved for future validation
 
 - Gravity predicts improved attacking outcomes.
@@ -53,6 +61,11 @@ development roadmap in interview-ready language.
 - The model is ready for production scouting or commercial decision-making.
 - Rankings are comparable across leagues, seasons, or tracking providers.
 - Teammate space creation or usable passing-lane creation has been proven.
+
+**Validation path:** freeze the current signal before acquiring new data, test
+it once on an unseen multi-competition sample, compare it with independent
+expert labels and existing scouting measures, and run a prospective analyst
+pilot before making any production or cross-league claim.
 
 ## Recommended three-bullet resume version
 

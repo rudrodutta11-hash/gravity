@@ -22,11 +22,16 @@ This directory contains lightweight aggregate evidence from the completed valida
 - `complete_match_six_player_metrics.csv`: formal complete-match comparison.
 - `parameter_sensitivity_summary.csv`: rank and timestamp stability.
 - `synthetic_assertions.csv`: behavioural test results.
-- `failure_mode_checks.json`: crowding, location, confidence and duration diagnostics.
+- `failure_mode_checks.json`: contextual stress tests covering crowding, location, confidence and duration.
 - `match_quality_comparison.csv`: cross-match coverage scan.
 - [`predictive_value/`](predictive_value/README.md): leakage-controlled forward-outcome diagnostic, aggregate coefficients, uncertainty, FDR correction, and leave-one-match-out summaries.
 - [`space_creation/`](space_creation/README.md): separate observational teammate-space geometry and defender-reallocation-proxy diagnostic with aggregate controlled, open-play, matched-context, and robustness summaries.
 
 The rankings are provisional within this specific SkillCorner sample. They are not universal ratings and should not be compared across leagues or tracking providers without recalibration.
+
+**Planned calibration:** freeze the current scoring specification, expand to
+held-out matches from additional competitions and providers, create role- and
+phase-specific comparison groups, and attach bootstrap uncertainty and sample
+warnings before publishing broader percentiles.
 
 Only lightweight aggregate results are published. Raw tracking, provider-derived row-level tables, and the full local visual-audit tree remain excluded.

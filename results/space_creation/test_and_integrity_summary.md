@@ -25,7 +25,7 @@ Matched comparisons remain within the same match, team, on/off-ball state,
 transition state, and set-play state, then use nearest-neighbour matching on
 location, density, confidence, duration, possession share, and role.
 
-## Failure-mode audit
+## Contextual stress-test audit
 
 - 1,641 high-Gravity/no-measurable-space audit cases;
 - 1,239 low-Gravity/measurable-space audit cases;
@@ -33,15 +33,27 @@ location, density, confidence, duration, possession share, and role.
 - 1,072 far-side-pin candidates;
 - 85 locally generated audit images across supportive and contradictory cases.
 
+**Remediation use:** high-Gravity/no-space cases will be separated into
+successful defensive constraint, ordinary congestion, and attribution error;
+low-Gravity/space cases will be reviewed for stationary or far-side influence;
+and the stationary and far-side samples will be used to validate new
+assignment-persistence features with blinded expert labels.
+
 The binary attributed criterion and defender-reallocation proxy partly reuse
 Gravity contributor identification. They are not fully independent validation
 targets. The independent nearest-defender and density outcomes have greater
 evidential value; the density effect was statistically detectable but small in
 magnitude. Passing-lane openness failed to support the hypothesis.
 
+**Planned independence and lane checks:** rebuild space targets without Gravity
+contributor identifiers, test defender responsibility against expert labels,
+replace the lane proxy with interception-time and receiver-direction geometry,
+and repeat all outcomes on a held-out match set before changing the evidence
+classification.
+
 ## Tests
 
 Nine teammate-space-specific tests cover lane geometry, directional movement,
 reallocation ordering, persistence, overlap attribution, known-positive and
-known-null recovery, within-context matching, and conservative evidence
+known-zero-effect recovery, within-context matching, and conservative evidence
 classification. The final local repository audit records 66 passing tests.

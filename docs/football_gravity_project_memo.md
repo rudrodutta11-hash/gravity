@@ -46,7 +46,7 @@ The calibration inspected 193 player-match candidates. Configurable thresholds f
 
 The current repository contains 66 passing automated tests. Eighteen are predictive-specific and nine are teammate-space-specific. Twelve synthetic tactical scenarios produced 32 behavioural assertions covering no reaction, single and multiple closers, crowding, whole-block shifts, counterattacks, harmless goalkeeper possession, far-side pins, confidence, and excluded states.
 
-Complete-match and multi-match audits rendered high-, medium-, low-, excluded, and known-risk moments. Seven parameter variants produced Spearman rank correlations from 0.886 to 1.000 in the reviewed subset. Leakage checks enforce a strict boundary between Gravity construction and future outcomes. Controlled models use possession-cluster-robust uncertainty, FDR correction for preregistered primary outcomes, open-play-only variants, and leave-one-match-out refits.
+Complete-match and multi-match audits rendered high-, medium-, low-, excluded, and contextual stress-test moments. Seven parameter variants produced Spearman rank correlations from 0.886 to 1.000 in the reviewed subset. Leakage checks enforce a strict boundary between Gravity construction and future outcomes. Controlled models use possession-cluster-robust uncertainty, FDR correction for preregistered primary outcomes, open-play-only variants, and leave-one-match-out refits.
 
 The teammate-space study additionally used within-match/team/state nearest-neighbour matching, overlap-adjusted defender attribution, stationary and far-side flags, and 85 visual audit images spanning supportive and contradictory cases.
 
@@ -78,7 +78,7 @@ The study provides `provisional_support` for an in-sample relationship between G
 
 The next development priorities are broader held-out data, role- and phase-specific normalization, stronger stationary-marking features, expert-labelled responsibility, and contextual calibration of Expected Gravity. Confidence weighting already keeps detected and extrapolated tracking visible and configurable.
 
-The repository preserves contradictory and low-confidence cases for model governance and review. Expansion beyond the initial 10-match comparison population is the next step toward league- and provider-level calibration.
+The repository preserves contradictory and low-confidence cases for model governance and review. These cases will seed a blinded expert-labelled error taxonomy, with separate categories for natural congestion, stationary attachment, far-side pinning, uncertain tracking, and successful defensive constraint. Expansion beyond the initial 10-match comparison population is the next step toward league- and provider-level calibration.
 
 ## 9. Commercial or product potential
 

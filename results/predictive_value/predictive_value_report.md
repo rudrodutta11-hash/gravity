@@ -6,6 +6,11 @@ Do higher-Gravity attacking involvements predict improved attacking outcomes
 over the following 5–10 seconds? This is an in-sample association study, not
 out-of-sample prediction and not a causal estimate.
 
+**Planned upgrade:** freeze the current predictor and outcome specifications,
+then evaluate them once on unseen matches from another competition or provider.
+Expert-labelled tactical sequences and possession-level outcome review will be
+added before any predictive or causal claim is considered.
+
 ## Leakage boundary
 
 The predictor is the involvement's existing `mean_raw_gravity`, constructed
@@ -32,6 +37,9 @@ on/off-ball state. The existing Gravity formula was not changed.
   toward the opponent's goal.
 - **Ten-second pitch-value change:** a transparent location-only proxy that
   increases with progress and centrality; it is not a trained xT model.
+- **Planned proxy refinement:** benchmark the location-only measure against a
+  separately trained, held-out xT surface and report whether conclusions remain
+  stable across both value definitions.
 - **Ten-second teammate reception in space:** a future SkillCorner
   passing-option event labelled `received_in_space` for a teammate.
 
@@ -63,6 +71,10 @@ Each primary model was refit ten times after removing one match. No coefficient
 changed sign. The teammate-reception raw significance was sensitive to omitting
 matches `1886347` or `1925299`, although its sign was stable.
 
+**Planned stability check:** expand the number of matches and reception events,
+use hierarchical match and player effects, and set a minimum event-count rule
+before treating teammate reception as a stable product metric.
+
 ## Interpretation
 
 These are not positive findings for immediate attacking value. They do not
@@ -70,11 +82,21 @@ show that Gravity improves subsequent attacking outcomes. One plausible
 interpretation is that Gravity peaks during difficult, congested, heavily
 defended situations where the defence is already constraining the attack.
 
+**Planned product response:** preserve Raw Gravity as the defensive-burden
+measure and build Gravity Exploitation as a separate conditional-outcome score,
+so high attention and successful attacking conversion can be examined together
+without changing the original signal.
+
 The results do not invalidate Gravity as a measure of observed defensive
 attention. They do show that defensive burden should not be treated as a
 standalone attacking-value metric.
 
-## Limitations
+**Planned construct validation:** ask independent football analysts to label
+whether high-Gravity sequences represent successful defensive constraint,
+attacker-created opportunity, or ordinary congestion, then compare those labels
+with both Gravity axes on held-out sequences.
+
+## Limitations and mitigation roadmap
 
 The sample is observational and contains repeated players, overlapping windows,
 and shared possession outcomes. Clustering reduces but does not eliminate
@@ -83,6 +105,12 @@ and tactical controls are coarse. Pitch value is a proxy. FDR correction covers
 only the three preregistered primary tests; exploratory results remain subject
 to multiple-testing risk.
 
+**Mitigation roadmap:** add non-overlapping possession samples and multi-level
+player/match uncertainty; repeat results on detected-only and
+confidence-stratified tracking; replace coarse roles with role-by-phase groups;
+benchmark the pitch-value proxy against held-out xT; and preregister a smaller
+outcome family before external replication.
+
 **Experiment classification: `evidence_against_positive_outcome_hypothesis`.**
 The consistently negative, FDR-adjusted primary associations are evidence
 against the hypothesis that higher Gravity predicts improved immediate
@@ -90,3 +118,7 @@ attacking outcomes. They do not show that Gravity causes worse outcomes and
 remain compatible with Gravity measuring defensive burden or congestion. No
 reported association establishes causality or out-of-sample predictive
 performance.
+
+**Next validation gate:** the classification will be revisited only after the
+frozen analysis is run on unseen data. Until then, the result informs product
+design by separating attention attracted from attention converted.
